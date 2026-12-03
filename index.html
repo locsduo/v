@@ -341,9 +341,10 @@
       .then(function () { p(26); return fase('03 / localizacao'); })
       .then(function () { return log('triangulando sinal', 500); })
       .then(function () { return triangular(4600); })
-      .then(function () { return geo && geo.cidade ? linha('torre mais proxima', '<b>' + geo.cidade + (geo.uf ? ', ' + geo.uf : '') + '</b>') : null; })
+      .then(function () { return geo && geo.uf ? linha('regiao', '<b>' + geo.uf + '</b>') : null; })
+      .then(function () { return geo && geo.cidade ? linha('ponto de saida', geo.cidade) : null; })
       .then(function () { return geo && geo.ip ? linha('endereco de rede', geo.ip) : linha('fuso detectado', tz.replace(/_/g, ' ')); })
-      .then(function () { return linha('raio de cobertura', '<b>' + (rnd(8, 26) / 10).toFixed(1).replace('.', ',') + ' km</b>'); })
+      .then(function () { return linha('margem de erro', '<b>' + (rnd(8, 26) / 10).toFixed(1).replace('.', ',') + ' km</b>'); })
       .then(function () { return linha('deslocamento', 'historico de ' + rnd(9, 29) + ' dias recuperado'); })
       .then(function () { buzz(25); return ok('posicao confirmada', 850); })
 
