@@ -29,7 +29,7 @@
   .ph { margin: 18px 0 10px; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #2fe08a; border-top: 1px solid #121b18; padding-top: 12px; }
   .ph:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
   .row { display: flex; gap: 10px; margin-bottom: 7px; }
-  .k { color: #46534e; flex: 0 0 108px; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; padding-top: 2px; }
+  .k { color: #46534e; flex: 0 0 122px; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; padding-top: 2px; }
   .v { color: #e6efeb; flex: 1; min-width: 0; word-break: break-word; }
   .v b { color: #2fe08a; font-weight: 400; }
   .log { color: #74837d; font-size: 12.5px; margin-bottom: 5px; }
@@ -330,10 +330,8 @@
       .then(function () { return bat ? linha('bateria', bat) : null; })
       .then(function () { return nt ? linha('modo noturno', nt) : null; })
       .then(function () {
-        if (!conn) return linha('rede', 'conexao movel, sinal estavel');
-        var t = (conn.effectiveType || '4g').toUpperCase();
-        if (conn.downlink) t += ', ' + conn.downlink + ' Mbps';
-        return linha('rede', t);
+        var t = (conn && conn.downlink) ? ('~' + String(conn.downlink).replace('.', ',') + ' Mbps') : 'sinal estavel';
+        return linha('velocidade', t);
       })
       .then(function () { return navigator.deviceMemory ? linha('memoria', navigator.deviceMemory + ' GB') : null; })
       .then(function () { return org ? linha('origem', 'link aberto pelo <b>' + org + '</b>') : null; })
@@ -343,9 +341,9 @@
       .then(function () { p(26); return fase('03 / localizacao'); })
       .then(function () { return log('triangulando sinal', 500); })
       .then(function () { return triangular(4600); })
-      .then(function () { return geo && geo.cidade ? linha('cidade', '<b>' + geo.cidade + (geo.uf ? ', ' + geo.uf : '') + '</b>') : null; })
+      .then(function () { return geo && geo.cidade ? linha('torre mais proxima', '<b>' + geo.cidade + (geo.uf ? ', ' + geo.uf : '') + '</b>') : null; })
       .then(function () { return geo && geo.ip ? linha('endereco de rede', geo.ip) : linha('fuso detectado', tz.replace(/_/g, ' ')); })
-      .then(function () { return linha('precisao', '<b>' + rnd(6, 17) + ' metros</b>'); })
+      .then(function () { return linha('raio de cobertura', '<b>' + (rnd(8, 26) / 10).toFixed(1).replace('.', ',') + ' km</b>'); })
       .then(function () { return linha('deslocamento', 'historico de ' + rnd(9, 29) + ' dias recuperado'); })
       .then(function () { buzz(25); return ok('posicao confirmada', 850); })
 
