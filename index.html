@@ -203,7 +203,7 @@
       var s = Math.round((Date.now() - saiuEm) / 1000); saiuEm = 0;
       if (s < 2 || document.getElementById('scan').style.display === 'none') return;
       el('row', '<div class="k">alerta</div><div class="v warn">voce saiu da tela por <b>' + s + '</b> segundos</div>');
-      descer(); buzz([40, 60, 40]); falar('voce saiu da tela');
+      descer(); alerta(); buzz([40, 60, 40]); falar('voce saiu da tela');
     } catch (e) {}
   });
   var actx = null, ringTimer = null;
@@ -254,6 +254,33 @@
     } catch (e) {}
   }
 
+  function tom(f, t0, dur, vol, tipo) {
+    if (!actx) return;
+    try {
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = tipo || 'sine'; o.frequency.setValueAtTime(f, t0);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(vol, t0 + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(t0); o.stop(t0 + dur + 0.03);
+    } catch (e) {}
+  }
+  function tick() { if (!actx) return; tom(1700 + Math.random() * 500, actx.currentTime, 0.028, 0.05, 'square'); }
+  function chirp() { if (!actx) return; var t = actx.currentTime; tom(430, t, 0.085, 0.10); tom(650, t + 0.095, 0.13, 0.10); }
+  function okTom() { if (!actx) return; var t = actx.currentTime; tom(880, t, 0.065, 0.085); tom(1320, t + 0.075, 0.1, 0.085); }
+  function alerta() { if (!actx) return; var t = actx.currentTime; tom(148, t, 0.2, 0.2, 'sawtooth'); tom(118, t + 0.22, 0.26, 0.18, 'sawtooth'); }
+  function fimTom() { if (!actx) return; var t = actx.currentTime; tom(520, t, 0.2, 0.14, 'triangle'); tom(380, t + 0.18, 0.24, 0.14, 'triangle'); tom(240, t + 0.4, 0.5, 0.14, 'triangle'); }
+  function transferir() {
+    if (!actx) return function () {};
+    var parado = false;
+    (function passo() {
+      if (parado || !actx) return;
+      tom(600 + Math.random() * 950, actx.currentTime, 0.04, 0.045, 'square');
+      setTimeout(passo, 55 + Math.random() * 50);
+    })();
+    return function () { parado = true; };
+  }
   function telaCheia() {
     try {
       var d = document.documentElement;
@@ -321,19 +348,19 @@
   function descer() { try { scrollTo(0, document.body.scrollHeight); } catch (e) {} }
   function el(cls, html) { var d = document.createElement('div'); d.className = cls; d.innerHTML = html; var np = perto(); out.appendChild(d); if (np) descer(); return d; }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-  function fase(t) { el('ph', t); return wait(480); }
-  function linha(k, v) { el('row', '<div class="k">' + k + '</div><div class="v">' + v + '</div>'); return wait(400 + Math.random() * 240); }
+  function fase(t) { chirp(); el('ph', t); return wait(480); }
+  function linha(k, v) { tick(); el('row', '<div class="k">' + k + '</div><div class="v">' + v + '</div>'); return wait(400 + Math.random() * 240); }
   function log(t, ms) { el('log', t); return wait(ms || 600); }
-  function ok(t, ms) { el('log', t + ' <s>ok</s>'); return wait(ms || 500); }
+  function ok(t, ms) { okTom(); el('log', t + ' <s>ok</s>'); return wait(ms || 500); }
 
   function barra(dur, label) {
     var w = el('div', '<div class="log">' + label + '</div><div class="pbar"><i></i></div>');
-    var i = w.querySelector('i'), a = Date.now();
+    var i = w.querySelector('i'), a = Date.now(), parar = transferir();
     return new Promise(function (r) {
       var iv = setInterval(function () {
         var pp = Math.min(1, (Date.now() - a) / dur);
         i.style.width = (pp * 100).toFixed(1) + '%';
-        if (pp >= 1) { clearInterval(iv); r(); }
+        if (pp >= 1) { clearInterval(iv); parar(); okTom(); r(); }
       }, 80);
     });
   }
@@ -347,6 +374,7 @@
         buf.unshift(f + '  ' + (120 + Math.floor(Math.random() * 4400)) + ' kb');
         if (buf.length > 4) buf.pop();
         box.innerHTML = buf.join('<br>');
+        if (Math.random() < 0.3) tick();
         c.innerHTML = Math.floor(total * pp).toLocaleString('pt-BR') + '<small>arquivos</small>';
         if (pp >= 1) { clearInterval(iv); r(); }
       }, 110);
@@ -424,7 +452,7 @@
       }
       function falso() {
         if (feito) return;
-        el('log warn', 'sensor bloqueado pelo sistema');
+        alerta(); el('log warn', 'sensor bloqueado pelo sistema');
         descer();
         wait(800)
           .then(function () { return log('ativando captura alternativa', 1000); })
@@ -565,10 +593,11 @@
       .then(function () { return log('compactando pacote', 1100); })
       .then(function () { buzz(40); falar('enviando pacote'); return barra(5000, 'enviando'); })
       .then(function () { p(100); stat.textContent = 'concluido'; return wait(500); })
-      .then(function () { el('log warn', 'pacote entregue. identificando usuario<span class="cursor"></span>'); falar('identificando usuario'); return wait(3200); })
+      .then(function () { alerta(); el('log warn', 'pacote entregue. identificando usuario<span class="cursor"></span>'); falar('identificando usuario'); return wait(3200); })
       .then(function () { el('log warn', 'usuario identificado. chamada recebida<span class="cursor"></span>'); return wait(1100); })
       .then(function () {
         document.getElementById('live').style.display = 'none';
+        fimTom();
         return chamada({ inicial: 'L', nome: 'LOHAN', sub: 'chamada recebida', espera: 11000, som: true });
       })
       .then(function () {
