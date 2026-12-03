@@ -345,10 +345,28 @@
       var c = document.getElementById('bioC'), g = c.getContext('2d');
       var im = g.createImageData(c.width, c.height);
       for (var i = 0; i < im.data.length; i += 4) {
-        var n = Math.random() * 80 | 0;
-        im.data[i] = n; im.data[i + 1] = n + 25; im.data[i + 2] = n + 5; im.data[i + 3] = 255;
+        var n = Math.random() * 55 | 0;
+        im.data[i] = n; im.data[i + 1] = n + 18; im.data[i + 2] = n + 4; im.data[i + 3] = 255;
       }
       g.putImageData(im, 0, 0);
+      g.fillStyle = 'rgba(7,12,10,0.74)'; g.fillRect(0, 0, c.width, c.height);
+      g.fillStyle = 'rgba(47,224,138,0.20)';
+      g.beginPath(); g.arc(120, 112, 54, 0, 6.2832); g.fill();
+      g.beginPath(); g.moveTo(22, 320);
+      g.bezierCurveTo(22, 250, 68, 218, 120, 218);
+      g.bezierCurveTo(172, 218, 218, 250, 218, 320);
+      g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(47,224,138,0.8)'; g.lineWidth = 2;
+      g.beginPath(); g.arc(120, 112, 54, 0, 6.2832); g.stroke();
+      g.beginPath(); g.moveTo(22, 320);
+      g.bezierCurveTo(22, 250, 68, 218, 120, 218);
+      g.bezierCurveTo(172, 218, 218, 250, 218, 320);
+      g.stroke();
+      g.strokeStyle = 'rgba(47,224,138,0.45)'; g.lineWidth = 1;
+      [92, 112, 132].forEach(function (y) { g.beginPath(); g.moveTo(66, y); g.lineTo(174, y); g.stroke(); });
+      [96, 120, 144].forEach(function (x) { g.beginPath(); g.moveTo(x, 58); g.lineTo(x, 166); g.stroke(); });
+      g.fillStyle = 'rgba(6,8,10,0.55)';
+      for (var k = 0; k < 26; k++) { var yy = Math.random() * 320 | 0; g.fillRect(0, yy, 240, 1 + (Math.random() * 2 | 0)); }
     } catch (e) {}
   }
   function biometria() {
@@ -368,7 +386,8 @@
         descer();
         wait(800)
           .then(function () { return log('ativando captura alternativa', 1000); })
-          .then(function () { ruido(); descer(); buzz(30); return wait(1800); })
+          .then(function () { ruido(); descer(); buzz(30); return wait(1500); })
+          .then(function () { return linha('contorno', 'reconstruido parcialmente'); })
           .then(fechar);
       }
       var prazo = setTimeout(falso, 15000);
