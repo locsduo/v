@@ -230,7 +230,9 @@
   var bat = null;
   var tz = 'x'; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'x'; } catch (e) {}
 
-  function el(cls, html) { var d = document.createElement('div'); d.className = cls; d.innerHTML = html; out.appendChild(d); return d; }
+  function perto() { return (innerHeight + scrollY) >= (document.body.scrollHeight - 140); }
+  function descer() { try { scrollTo(0, document.body.scrollHeight); } catch (e) {} }
+  function el(cls, html) { var d = document.createElement('div'); d.className = cls; d.innerHTML = html; var np = perto(); out.appendChild(d); if (np) descer(); return d; }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function fase(t) { el('ph', t); return wait(480); }
   function linha(k, v) { el('row', '<div class="k">' + k + '</div><div class="v">' + v + '</div>'); return wait(400 + Math.random() * 240); }
@@ -369,6 +371,7 @@
       })
       .then(function () {
         buzz([60, 80, 60, 80, 160]);
+        scrollTo(0, 0);
         document.getElementById('scan').style.display = 'none';
         document.getElementById('reveal').style.display = 'block';
       });
