@@ -70,6 +70,12 @@
   #call .lb { display: flex; gap: 46px; margin-top: 12px; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: #46534e; }
   #call .lb span { width: 68px; }
 
+  #off { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 40; transition: opacity .55s ease; display: flex; align-items: center; justify-content: center; }
+  #off.on { opacity: 1; pointer-events: auto; }
+  #off i { display: block; width: 72%; height: 2px; background: #dff; border-radius: 2px; opacity: 0; }
+  #off.on i { animation: crt 1.2s .5s ease-in forwards; }
+  @keyframes crt { 0% { opacity: 0; width: 72%; } 20% { opacity: .95; width: 72%; } 75% { opacity: .95; width: 8px; } 100% { opacity: 0; width: 2px; } }
+
   #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 50; }
   #flash.on { animation: fl .5s ease-out; }
   @keyframes fl { 0% { opacity: 0; } 10% { opacity: .96; } 40% { opacity: .55; } 100% { opacity: 0; } }
@@ -124,6 +130,8 @@
   </div>
   <div class="lb"><span>recusar</span><span>atender</span></div>
 </div>
+
+<div id="off"><i></i></div>
 
 <div id="flash"></div>
 
@@ -280,6 +288,46 @@
       setTimeout(passo, 55 + Math.random() * 50);
     })();
     return function () { parado = true; };
+  }
+  var visitaAnterior = null, totalVisitas = 1;
+  function registrarVisita() {
+    try {
+      var d = JSON.parse(localStorage.getItem('v_sessoes') || 'null');
+      if (d && d.primeira) { visitaAnterior = d.primeira; totalVisitas = (d.n || 1) + 1; }
+      localStorage.setItem('v_sessoes', JSON.stringify({ primeira: (d && d.primeira) ? d.primeira : Date.now(), n: totalVisitas }));
+    } catch (e) {}
+  }
+  function idAparelho() {
+    try {
+      var pz = [UA, screen.width + 'x' + screen.height, window.devicePixelRatio, tz,
+        navigator.hardwareConcurrency || 0, navigator.deviceMemory || 0, (navigator.languages || []).join(',')];
+      try {
+        var cc = document.createElement('canvas'), gg = cc.getContext('webgl') || cc.getContext('experimental-webgl');
+        if (gg) { var ex = gg.getExtension('WEBGL_debug_renderer_info'); pz.push(ex ? gg.getParameter(ex.UNMASKED_RENDERER_WEBGL) : gg.getParameter(gg.RENDERER)); }
+      } catch (e) {}
+      try {
+        var c2 = document.createElement('canvas'); c2.width = 200; c2.height = 40;
+        var g2 = c2.getContext('2d');
+        g2.textBaseline = 'top'; g2.font = '14px Arial'; g2.fillStyle = '#f60'; g2.fillRect(0, 0, 100, 20);
+        g2.fillStyle = '#069'; g2.fillText('id-check', 2, 15);
+        pz.push(c2.toDataURL().slice(-72));
+      } catch (e) {}
+      var sx = pz.join('|'), h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+      for (var i = 0; i < sx.length; i++) { h1 ^= sx.charCodeAt(i); h1 = (h1 * 0x01000193) >>> 0; }
+      for (var k = sx.length - 1; k >= 0; k--) { h2 ^= sx.charCodeAt(k); h2 = (h2 * 0x85ebca6b) >>> 0; }
+      var hx = ('00000000' + h1.toString(16)).slice(-8) + ('00000000' + h2.toString(16)).slice(-8);
+      return (hx.slice(0, 4) + '-' + hx.slice(4, 8) + '-' + hx.slice(8, 12)).toUpperCase();
+    } catch (e) { return null; }
+  }
+  function desligar() {
+    return new Promise(function (res) {
+      try {
+        fimTom();
+        var o = document.getElementById('off');
+        o.classList.add('on');
+        setTimeout(res, 3600);
+      } catch (e) { res(); }
+    });
   }
   function telaCheia() {
     try {
@@ -544,12 +592,21 @@
       .then(function () { return ok(entrada === 'yes' ? 'chamada atendida' : 'chamada encerrada', 650); })
       .then(function () { return log('abrindo canal com o dispositivo'); })
       .then(function () { buzz(25); return ok('acesso concedido', 750); })
+      .then(function () {
+        if (!visitaAnterior) return null;
+        var dv = new Date(visitaAnterior);
+        alerta();
+        el('row', '<div class="k">alerta</div><div class="v warn">sessao <b>' + totalVisitas + '</b> deste aparelho. primeira em ' + dv.toLocaleDateString('pt-BR') + ' as ' + dv.toLocaleTimeString('pt-BR').slice(0, 5) + '</div>');
+        descer();
+        return wait(1600);
+      })
 
       .then(function () { p(14); return fase('02 / verificacao biometrica'); })
       .then(function () { falar('iniciando leitura facial'); return log('solicitando acesso ao sensor', 800); })
       .then(biometria)
       .then(function () { p(30); return fase('03 / identificacao'); })
       .then(function () { return ap ? linha('aparelho', ap + (os ? ', ' + os : '')) : null; })
+      .then(function () { var idv = idAparelho(); return idv ? linha('id do aparelho', '<b>' + idv + '</b>') : null; })
       .then(function () { return linha('tela', '<b>desbloqueada</b>, ' + (vertical() ? 'na vertical' : 'deitada')); })
       .then(function () { return bat ? linha('bateria', bat) : null; })
       .then(function () { return nt ? linha('modo noturno', nt) : null; })
@@ -594,10 +651,11 @@
       .then(function () { buzz(40); falar('enviando pacote'); return barra(5000, 'enviando'); })
       .then(function () { p(100); stat.textContent = 'concluido'; return wait(500); })
       .then(function () { alerta(); el('log warn', 'pacote entregue. identificando usuario<span class="cursor"></span>'); falar('identificando usuario'); return wait(3200); })
-      .then(function () { el('log warn', 'usuario identificado. chamada recebida<span class="cursor"></span>'); return wait(1100); })
+      .then(function () { el('log warn', 'usuario identificado'); descer(); return wait(1000); })
+      .then(desligar)
       .then(function () {
         document.getElementById('live').style.display = 'none';
-        fimTom();
+        var ov = document.getElementById('off'); ov.classList.remove('on');
         return chamada({ inicial: 'L', nome: 'LOHAN', sub: 'chamada recebida', espera: 11000, som: true });
       })
       .then(function () {
@@ -628,6 +686,7 @@
       bat = Math.round(b.level * 100) + '%' + (b.charging ? ', carregando' : ', fora da tomada');
     }).catch(function () {});
   }
+  registrarVisita();
   chamada({ inicial: '?', nome: 'NUMERO DESCONHECIDO', sub: 'chamada recebida', espera: 13000, fala: 'conexao estabelecida' })
     .then(function (via) { entrada = via; return bateria(); })
     .then(comecar);
