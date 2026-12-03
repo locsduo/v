@@ -4,46 +4,86 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Quem abriu</title>
+<meta name="robots" content="noindex, nofollow">
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
-  body { margin: 0; background: #06080a; color: #c3cfca; font: 400 15px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 28px 18px 60px; }
-  .w { max-width: 460px; margin: 0 auto; }
+  body { margin: 0; background: #06080a; color: #c3cfca; font: 400 15px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 26px 16px 60px; }
+  .w { max-width: 480px; margin: 0 auto; }
   h1 { font-size: 13px; letter-spacing: .22em; text-transform: uppercase; color: #2fe08a; margin: 0 0 4px; }
-  .sub { font-size: 12px; color: #46534e; margin: 0 0 24px; }
+  .sub { font-size: 12px; color: #46534e; margin: 0 0 20px; }
+  form { display: flex; gap: 8px; margin-bottom: 22px; }
+  input { flex: 1; min-width: 0; background: #0b1512; border: 1px solid #1a2420; border-radius: 8px; color: #e6efeb; font: 400 15px ui-monospace, monospace; padding: 11px 12px; }
+  input:focus { outline: none; border-color: #2fe08a; }
+  button { font: 500 14px/1 ui-monospace, monospace; color: #06080a; background: #2fe08a; border: 0; border-radius: 8px; padding: 0 16px; cursor: pointer; }
+  button:active { transform: scale(.97); }
   table { width: 100%; border-collapse: collapse; }
   th { text-align: left; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: #46534e; font-weight: 400; padding: 0 0 10px; border-bottom: 1px solid #121b18; }
   th.n, td.n { text-align: right; }
+  th.z, td.z { width: 28px; text-align: center; }
   td { padding: 11px 0; border-bottom: 1px solid #0e1613; font-size: 15px; }
-  td.tag { color: #e6efeb; }
+  td.tag { color: #e6efeb; word-break: break-all; }
   td.n { color: #46534e; }
   td.n b { color: #2fe08a; font-weight: 400; }
-  tr.zero td { color: #2b3531; }
-  tr.zero td.tag { color: #2b3531; }
-  button { margin-top: 24px; font: 500 14px/1 ui-monospace, monospace; color: #06080a; background: #2fe08a; border: 0; border-radius: 100px; padding: 13px 24px; cursor: pointer; }
-  .nota { margin-top: 26px; font-size: 12px; line-height: 1.6; color: #46534e; }
+  tr.zero td, tr.zero td.tag { color: #2b3531; }
+  td.z span { color: #46534e; cursor: pointer; padding: 4px; }
+  .acoes { margin-top: 22px; display: flex; gap: 12px; align-items: center; }
+  .link { font-size: 12px; color: #46534e; cursor: pointer; }
+  .nota { margin-top: 24px; font-size: 12px; line-height: 1.65; color: #46534e; }
   .nota b { color: #74837d; font-weight: 400; }
+  .nota code { color: #2fe08a; }
 </style>
 </head>
 <body>
 <div class="w">
   <h1>Quem abriu</h1>
   <p class="sub" id="hora">carregando...</p>
+
+  <form id="f">
+    <input id="nome" placeholder="nome ou apelido" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button type="submit">Adicionar</button>
+  </form>
+
   <table>
-    <thead><tr><th>Etiqueta</th><th class="n">Abriu</th><th class="n">Tocou</th></tr></thead>
+    <thead><tr><th>Etiqueta</th><th class="n">Abriu</th><th class="n">Tocou</th><th class="z"></th></tr></thead>
     <tbody id="corpo"></tbody>
   </table>
-  <button id="rec">Atualizar</button>
+
+  <div class="acoes">
+    <button id="rec" type="button">Atualizar</button>
+    <span class="link" id="copiar">copiar link deste painel</span>
+  </div>
+
   <p class="nota">
-    <b>Abriu</b> = a pagina carregou. <b>Tocou</b> = alguem encostou na tela, entao foi gente de verdade e nao previa de link.<br><br>
-    A etiqueta vem do final do link: mandar <b>/v/?a=1</b> conta em 1, <b>/v/?a=2</b> conta em 2. Sem nada no final, cai em <b>x</b>.
+    Cadastre um nome e mande para a pessoa o link <code>/v/?a=nome</code>. Exemplo: adicionou <b>pedro</b>, manda <code>locsduo.github.io/v/?a=pedro</code>.<br><br>
+    <b>Abriu</b> = a pagina carregou. <b>Tocou</b> = alguem encostou na tela, entao foi gente e nao previa de link.<br><br>
+    Os nomes ficam salvos neste navegador. Use <b>copiar link deste painel</b> para levar a mesma lista para outro aparelho.
   </p>
 </div>
 <script>
 (function () {
   var CKEY = 'vq8x2m4k';
-  var tags = ['x', '1', '2', '3', '4', '5', '6', '7', '8'];
   var corpo = document.getElementById('corpo');
+  var nomes = [];
+
+  function limpar(s) { return (s || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16); }
+
+  function carregarLista() {
+    var vindos = [];
+    try {
+      var h = decodeURIComponent((location.hash || '').replace(/^#/, ''));
+      if (h) vindos = h.split(',');
+    } catch (e) {}
+    var salvos = [];
+    try { salvos = JSON.parse(localStorage.getItem('painel_nomes') || '[]'); } catch (e) {}
+    var todos = salvos.concat(vindos).map(limpar).filter(Boolean);
+    nomes = todos.filter(function (v, i) { return todos.indexOf(v) === i; });
+    gravar();
+  }
+  function gravar() {
+    try { localStorage.setItem('painel_nomes', JSON.stringify(nomes)); } catch (e) {}
+    try { history.replaceState(null, '', nomes.length ? '#' + nomes.join(',') : location.pathname); } catch (e) {}
+  }
 
   function pega(k) {
     return fetch('https://countapi.mileshilliard.com/api/v1/get/' + k, { cache: 'no-store' })
@@ -52,26 +92,57 @@
       .catch(function () { return 0; });
   }
 
+  function linhaDe(t, rotulo, removivel) {
+    return Promise.all([pega(CKEY + '_' + t + '_abriu'), pega(CKEY + '_' + t + '_tocou')])
+      .then(function (v) {
+        var tr = document.createElement('tr');
+        if (!v[0] && !v[1]) tr.className = 'zero';
+        tr.innerHTML = '<td class="tag">' + rotulo + '</td>' +
+          '<td class="n">' + (v[0] ? '<b>' + v[0] + '</b>' : '0') + '</td>' +
+          '<td class="n">' + (v[1] ? '<b>' + v[1] + '</b>' : '0') + '</td>' +
+          '<td class="z">' + (removivel ? '<span data-rm="' + t + '">x</span>' : '') + '</td>';
+        return tr;
+      });
+  }
+
   function carregar() {
     document.getElementById('hora').textContent = 'consultando...';
     corpo.innerHTML = '';
-    Promise.all(tags.map(function (t) {
-      return Promise.all([pega(CKEY + '_' + t + '_abriu'), pega(CKEY + '_' + t + '_tocou')])
-        .then(function (v) { return { tag: t, a: v[0], t2: v[1] }; });
-    })).then(function (linhas) {
-      linhas.forEach(function (l) {
-        var tr = document.createElement('tr');
-        if (!l.a && !l.t2) tr.className = 'zero';
-        tr.innerHTML = '<td class="tag">' + (l.tag === 'x' ? 'sem etiqueta' : '?a=' + l.tag) + '</td>' +
-                       '<td class="n">' + (l.a ? '<b>' + l.a + '</b>' : '0') + '</td>' +
-                       '<td class="n">' + (l.t2 ? '<b>' + l.t2 + '</b>' : '0') + '</td>';
-        corpo.appendChild(tr);
-      });
+    var tarefas = [linhaDe('x', 'sem etiqueta', false)];
+    nomes.forEach(function (t) { tarefas.push(linhaDe(t, '?a=' + t, true)); });
+    Promise.all(tarefas).then(function (trs) {
+      trs.forEach(function (tr) { corpo.appendChild(tr); });
       document.getElementById('hora').textContent = 'atualizado as ' + new Date().toLocaleTimeString('pt-BR');
+      corpo.querySelectorAll('[data-rm]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var alvo = b.getAttribute('data-rm');
+          nomes = nomes.filter(function (n) { return n !== alvo; });
+          gravar(); carregar();
+        });
+      });
     });
   }
 
+  document.getElementById('f').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var n = limpar(document.getElementById('nome').value);
+    if (!n) return;
+    if (nomes.indexOf(n) < 0) nomes.push(n);
+    document.getElementById('nome').value = '';
+    gravar(); carregar();
+  });
   document.getElementById('rec').addEventListener('click', carregar);
+  document.getElementById('copiar').addEventListener('click', function () {
+    var el = document.getElementById('copiar');
+    try {
+      navigator.clipboard.writeText(location.href).then(function () {
+        el.textContent = 'copiado';
+        setTimeout(function () { el.textContent = 'copiar link deste painel'; }, 1800);
+      });
+    } catch (e) {}
+  });
+
+  carregarLista();
   carregar();
 })();
 </script>
