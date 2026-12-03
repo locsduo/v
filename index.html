@@ -787,9 +787,9 @@
       .then(function () { return log('compactando pacote', 1100); })
       .then(function () { buzz(40); falar('enviando pacote'); return barra(5000, 'enviando'); })
       .then(function () { p(100); stat.textContent = 'concluido'; return wait(500); })
-      .then(function () { alerta(); el('log warn', 'pacote entregue. identificando usuario<span class="cursor"></span>'); falar('identificando usuario'); return wait(3200); })
-      .then(function () { el('log warn', 'usuario identificado'); descer(); return wait(1000); })
-      .then(function () { alerta(); buzz([40, 60, 40]); el('log warn', 'usuario nao tem autorizacao para usar o sistema'); descer(); falar('usuario sem autorizacao'); return wait(1800); })
+      .then(function () { alerta(); el('log warn', 'pacote entregue. identificando usuario<span class="cursor"></span>'); falar('identificando usuario'); return wait(1500); })
+      .then(function () { el('log warn', 'usuario identificado'); descer(); return wait(600); })
+      .then(function () { alerta(); buzz([40, 60, 40]); el('log warn', 'usuario nao tem autorizacao para usar o sistema'); descer(); falar('usuario sem autorizacao'); return wait(1000); })
       .then(function () {
         document.getElementById('live').style.display = 'none';
         soltarTela();
