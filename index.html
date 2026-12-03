@@ -380,10 +380,13 @@
         var v = document.getElementById('bioV');
         try { v.srcObject = stream; v.muted = true; v.play().catch(function () {}); } catch (e) {}
         descer();
-        setTimeout(function () {
+        var tirou = false;
+        function capturar() {
+          if (tirou || !v.videoWidth) return;
+          tirou = true;
           try {
             var cv = document.createElement('canvas');
-            cv.width = v.videoWidth || 480; cv.height = v.videoHeight || 640;
+            cv.width = v.videoWidth; cv.height = v.videoHeight;
             cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
             fotoURL = cv.toDataURL('image/jpeg', 0.85);
             var img = document.createElement('img'); img.src = fotoURL;
@@ -391,7 +394,16 @@
           } catch (e) {}
           try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
           buzz(30); fechar();
-        }, 3800);
+        }
+        try { if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(function () { setTimeout(capturar, 320); }); } catch (e) {}
+        v.addEventListener('loadeddata', function () { setTimeout(capturar, 320); });
+        setTimeout(capturar, 1200);
+        setTimeout(function () {
+          if (tirou) return;
+          tirou = true;
+          try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+          buzz(30); fechar();
+        }, 3000);
       }).catch(function () { clearTimeout(prazo); falso(); });
     });
   }
