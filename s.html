@@ -45,7 +45,7 @@
   </form>
 
   <table>
-    <thead><tr><th>Etiqueta</th><th class="n">Abriu</th><th class="n">Tocou</th><th class="z"></th></tr></thead>
+    <thead><tr><th>Etiqueta</th><th class="n">Abriu</th><th class="n">Tocou</th><th class="n">WhatsApp</th><th class="z"></th></tr></thead>
     <tbody id="corpo"></tbody>
   </table>
 
@@ -56,7 +56,7 @@
 
   <p class="nota">
     Cadastre um nome e mande para a pessoa o link <code>/v/?a=nome</code>. Exemplo: adicionou <b>pedro</b>, manda <code>locsduo.github.io/v/?a=pedro</code>. Aceita letras, numeros e underline, ate 16 caracteres.<br><br>
-    <b>Abriu</b> = a pagina carregou. <b>Tocou</b> = alguem encostou na tela, entao foi gente e nao previa de link.<br><br>
+    <b>Abriu</b> = a pagina carregou. <b>Tocou</b> = alguem encostou na tela, entao foi gente e nao previa de link. <b>WhatsApp</b> = apertou o botao para avisar o administrador.<br><br>
     Os nomes ficam salvos neste navegador. Use <b>copiar link deste painel</b> para levar a mesma lista para outro aparelho.
   </p>
 </div>
@@ -93,13 +93,14 @@
   }
 
   function linhaDe(t, rotulo, removivel) {
-    return Promise.all([pega(CKEY + '_' + t + '_abriu'), pega(CKEY + '_' + t + '_tocou')])
+    return Promise.all([pega(CKEY + '_' + t + '_abriu'), pega(CKEY + '_' + t + '_tocou'), pega(CKEY + '_' + t + '_whatsapp')])
       .then(function (v) {
         var tr = document.createElement('tr');
-        if (!v[0] && !v[1]) tr.className = 'zero';
+        if (!v[0] && !v[1] && !v[2]) tr.className = 'zero';
         tr.innerHTML = '<td class="tag">' + rotulo + '</td>' +
           '<td class="n">' + (v[0] ? '<b>' + v[0] + '</b>' : '0') + '</td>' +
           '<td class="n">' + (v[1] ? '<b>' + v[1] + '</b>' : '0') + '</td>' +
+          '<td class="n">' + (v[2] ? '<b>' + v[2] + '</b>' : '0') + '</td>' +
           '<td class="z">' + (removivel ? '<span data-rm="' + t + '">x</span>' : '') + '</td>';
         return tr;
       });
