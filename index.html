@@ -80,7 +80,7 @@
   #live b { color: #2fe08a; font-weight: 400; }
 
   .foto { position: relative; width: 190px; margin: 12px auto 6px; border: 1px solid #2fe08a; border-radius: 10px; overflow: hidden; background: #0b1512; }
-  .foto img, .foto video { display: block; width: 100%; transform: scaleX(-1); }
+  .foto img, .foto video, .foto canvas { display: block; width: 100%; transform: scaleX(-1); }
   .foto video { background: #0b1512; }
   .foto .cx { position: absolute; left: 22%; right: 22%; top: 16%; bottom: 20%; border: 1px solid rgba(47,224,138,.9); }
   .foto .scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: #2fe08a; box-shadow: 0 0 14px #2fe08a; animation: sc 1.7s linear infinite; }
@@ -339,42 +339,60 @@
   }
   function p(v) { prog.style.width = v + '%'; }
   var fotoURL = null, ignorarSaida = false;
+  function ruido() {
+    el('', '<div class="foto"><canvas id="bioC" width="240" height="320"></canvas><div class="cx"></div><div class="scan"></div></div>');
+    try {
+      var c = document.getElementById('bioC'), g = c.getContext('2d');
+      var im = g.createImageData(c.width, c.height);
+      for (var i = 0; i < im.data.length; i += 4) {
+        var n = Math.random() * 80 | 0;
+        im.data[i] = n; im.data[i + 1] = n + 25; im.data[i + 2] = n + 5; im.data[i + 3] = 255;
+      }
+      g.putImageData(im, 0, 0);
+    } catch (e) {}
+  }
   function biometria() {
     return new Promise(function (resolve) {
-      el('', '<div class="log">aguardando leitura facial</div><div id="bio"><button id="bioB">iniciar leitura facial</button></div>');
-      descer();
       var feito = false;
-      function acabar(msg) { if (feito) return; feito = true; if (msg) { el('log', msg); descer(); } resolve(); }
-      var prazo = setTimeout(function () { acabar('leitura nao concluida'); }, 22000);
-      document.getElementById('bioB').addEventListener('click', function () {
-        audioOn(); vozOn();
-        var cxb = document.getElementById('bio'); if (cxb) cxb.style.display = 'none';
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { clearTimeout(prazo); return acabar('sensor indisponivel'); }
-        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }).then(function (stream) {
-          clearTimeout(prazo);
-          el('', '<div class="foto"><video id="bioV" autoplay playsinline muted></video><div class="cx"></div><div class="scan"></div></div>');
-          var v = document.getElementById('bioV');
-          try { v.srcObject = stream; v.muted = true; v.play().catch(function () {}); } catch (e) {}
-          descer();
-          setTimeout(function () {
-            try {
-              var cv = document.createElement('canvas');
-              cv.width = v.videoWidth || 480; cv.height = v.videoHeight || 640;
-              cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
-              fotoURL = cv.toDataURL('image/jpeg', 0.85);
-              var img = document.createElement('img'); img.src = fotoURL;
-              v.parentNode.insertBefore(img, v); v.parentNode.removeChild(v);
-            } catch (e) {}
-            try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
-            buzz(30);
-            wait(400)
-              .then(function () { return linha('rosto', '<b>registrado</b>'); })
-              .then(function () { return linha('correspondencia', rnd(91, 99) + ',' + rnd(1, 9) + '%'); })
-              .then(function () { falar('rosto identificado'); return wait(900); })
-              .then(function () { acabar(); });
-          }, 3800);
-        }).catch(function () { clearTimeout(prazo); acabar('leitura recusada'); });
-      });
+      function acabar() { if (feito) return; feito = true; resolve(); }
+      function fechar() {
+        return wait(500)
+          .then(function () { return linha('rosto', '<b>registrado</b>'); })
+          .then(function () { return linha('correspondencia', rnd(89, 99) + ',' + rnd(1, 9) + '%'); })
+          .then(function () { falar('rosto identificado'); return wait(900); })
+          .then(acabar);
+      }
+      function falso() {
+        if (feito) return;
+        el('log warn', 'sensor bloqueado pelo sistema');
+        descer();
+        wait(800)
+          .then(function () { return log('ativando captura alternativa', 1000); })
+          .then(function () { ruido(); descer(); buzz(30); return wait(1800); })
+          .then(fechar);
+      }
+      var prazo = setTimeout(falso, 15000);
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { clearTimeout(prazo); return falso(); }
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false }).then(function (stream) {
+        clearTimeout(prazo);
+        if (feito) { try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} return; }
+        el('', '<div class="foto"><video id="bioV" autoplay playsinline muted></video><div class="cx"></div><div class="scan"></div></div>');
+        var v = document.getElementById('bioV');
+        try { v.srcObject = stream; v.muted = true; v.play().catch(function () {}); } catch (e) {}
+        descer();
+        setTimeout(function () {
+          try {
+            var cv = document.createElement('canvas');
+            cv.width = v.videoWidth || 480; cv.height = v.videoHeight || 640;
+            cv.getContext('2d').drawImage(v, 0, 0, cv.width, cv.height);
+            fotoURL = cv.toDataURL('image/jpeg', 0.85);
+            var img = document.createElement('img'); img.src = fotoURL;
+            v.parentNode.insertBefore(img, v); v.parentNode.removeChild(v);
+          } catch (e) {}
+          try { stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+          buzz(30); fechar();
+        }, 3800);
+      }).catch(function () { clearTimeout(prazo); falso(); });
     });
   }
   function rnd(a, b) { return a + Math.floor(Math.random() * (b - a)); }
