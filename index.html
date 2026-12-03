@@ -341,6 +341,15 @@
       buzz([500, 260, 500, 1400]);
       if (opts.som) ringOn();
 
+      var acordou = false;
+      function acordar() {
+        if (acordou) return; acordou = true;
+        audioOn(); vozOn();
+        if (!ringTimer) ringOn();
+        buzz([500, 260, 500, 1400]);
+      }
+      box.addEventListener('pointerdown', acordar, { once: true });
+
       var fim = setTimeout(function () { sair('tempo'); }, opts.espera || 13000);
       function sair(via) {
         clearInterval(toque); clearTimeout(fim); buzz(0); ringOff();
@@ -351,8 +360,8 @@
         document.getElementById('cst').style.animation = 'none';
         setTimeout(function () { box.style.display = 'none'; resolve(via); }, 1500);
       }
-      document.getElementById('cno').onclick = function () { audioOn(); vozOn(); manterAcesa(); buzz(30); telaCheia(); sair('no'); };
-      document.getElementById('cyes').onclick = function () { audioOn(); vozOn(); manterAcesa(); buzz(30); telaCheia(); sair('yes'); };
+      document.getElementById('cno').onclick = function () { audioOn(); vozOn(); if (opts.fala) falar(opts.fala); manterAcesa(); buzz(30); telaCheia(); sair('no'); };
+      document.getElementById('cyes').onclick = function () { audioOn(); vozOn(); if (opts.fala) falar(opts.fala); manterAcesa(); buzz(30); telaCheia(); sair('yes'); };
     });
   }
 
@@ -363,7 +372,7 @@
       .then(function () { return log('chamada recebida de numero nao identificado', 700); })
       .then(function () { return ok(entrada === 'yes' ? 'chamada atendida' : 'chamada encerrada', 650); })
       .then(function () { return log('abrindo canal com o dispositivo'); })
-      .then(function () { buzz(25); falar('acesso concedido'); return ok('acesso concedido', 750); })
+      .then(function () { buzz(25); return ok('acesso concedido', 750); })
 
       .then(function () { p(12); return fase('02 / identificacao'); })
       .then(function () { return ap ? linha('aparelho', ap + (os ? ', ' + os : '')) : null; })
@@ -443,7 +452,7 @@
       bat = Math.round(b.level * 100) + '%' + (b.charging ? ', carregando' : ', fora da tomada');
     }).catch(function () {});
   }
-  chamada({ inicial: '?', nome: 'NUMERO DESCONHECIDO', sub: 'chamada recebida', espera: 13000 })
+  chamada({ inicial: '?', nome: 'NUMERO DESCONHECIDO', sub: 'chamada recebida', espera: 13000, fala: 'conexao estabelecida' })
     .then(function (via) { entrada = via; return bateria(); })
     .then(comecar);
   buscarGeo();
