@@ -171,8 +171,8 @@
   <div class="cx2">
     <div class="tt">acesso negado</div>
     <div id="fimFoto"></div>
-    <p class="ms" id="fimMsg">Aparelho identificado.<br><br>O administrador já recebeu a identificação deste acesso.<br><br>Confirme que foi você para encerrar a sessão.<span class="lic">Links desconhecidos são a porta de entrada da maioria dos golpes.</span></p>
-    <a class="wa" href="https://wa.me/5547999500443?text=Cliquei%20sem%20querer.%20Preciso%20aprender%20a%20n%C3%A3o%20clicar%20em%20links%20que%20n%C3%A3o%20conhe%C3%A7o." target="_blank" rel="noopener">Confirmar que fui eu</a>
+    <p class="ms" id="fimMsg">Aparelho identificado.<br><br>O administrador já recebeu a identificação deste acesso.<br><br>Confirme que o acesso foi sem intenção e solicite a remoção dos seus dados.<span class="lic">Links desconhecidos são a porta de entrada da maioria dos golpes.</span></p>
+    <a class="wa" href="https://wa.me/5547999500443?text=Cliquei%20sem%20querer%20e%20pe%C3%A7o%20a%20remo%C3%A7%C3%A3o%20dos%20meus%20dados.%20Preciso%20aprender%20a%20n%C3%A3o%20clicar%20em%20links%20que%20n%C3%A3o%20conhe%C3%A7o." target="_blank" rel="noopener">Solicitar remoção dos dados</a>
   </div>
 </div>
 
@@ -804,7 +804,7 @@
         if (fotoURL) document.getElementById('fimFoto').innerHTML = '<div class="foto"><img src="' + fotoURL + '"></div>';
         var aparelhoTxt = ap ? (ap + (os ? ', ' + os : '')) : '';
         document.getElementById('fimMsg').innerHTML = (aparelhoTxt ? 'Aparelho identificado: <b class="dv">' + aparelhoTxt + '</b>' : 'Aparelho identificado.') +
-          '<br><br>O administrador já recebeu a identificação deste acesso.<br><br>Confirme que foi você para encerrar a sessão.<span class="lic">Links desconhecidos são a porta de entrada da maioria dos golpes.</span>';
+          '<br><br>O administrador já recebeu a identificação deste acesso.<br><br>Confirme que o acesso foi sem intenção e solicite a remoção dos seus dados.<span class="lic">Links desconhecidos são a porta de entrada da maioria dos golpes.</span>';
         var wa = document.querySelector('#fim .wa'), avisou = false;
         wa.addEventListener('click', function () { if (avisou) return; avisou = true; contar('whatsapp'); });
         document.getElementById('aviso').style.display = 'none';
