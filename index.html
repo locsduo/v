@@ -70,6 +70,10 @@
   #call .lb { display: flex; gap: 46px; margin-top: 12px; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: #46534e; }
   #call .lb span { width: 68px; }
 
+  #flash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 50; }
+  #flash.on { animation: fl .5s ease-out; }
+  @keyframes fl { 0% { opacity: 0; } 10% { opacity: .96; } 40% { opacity: .55; } 100% { opacity: 0; } }
+
   #live {
     position: fixed; left: 0; right: 0; bottom: 0; display: none;
     background: rgba(6,8,10,.96); border-top: 1px solid #121b18;
@@ -120,6 +124,8 @@
   </div>
   <div class="lb"><span>recusar</span><span>atender</span></div>
 </div>
+
+<div id="flash"></div>
 
 <div id="live"><div class="in">
   <span>sessao <b id="lt">00:00</b></span>
@@ -227,6 +233,26 @@
   }
   function ringOn() { audioOn(); tocar(); ringTimer = setInterval(tocar, 2800); }
   function ringOff() { if (ringTimer) { clearInterval(ringTimer); ringTimer = null; } }
+  function flash() {
+    try { var f = document.getElementById('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); } catch (e) {}
+  }
+  function obturador() {
+    try {
+      audioOn(); if (!actx) return;
+      function clique(t0, dur, vol, freq) {
+        var len = Math.max(1, Math.floor(actx.sampleRate * dur));
+        var buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
+        for (var i = 0; i < len; i++) { d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+        var src = actx.createBufferSource(); src.buffer = buf;
+        var bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 1.1;
+        var g = actx.createGain(); g.gain.value = vol;
+        src.connect(bp); bp.connect(g); g.connect(actx.destination); src.start(t0);
+      }
+      var t = actx.currentTime;
+      clique(t, 0.035, 0.6, 2800);
+      clique(t + 0.085, 0.055, 0.45, 1900);
+    } catch (e) {}
+  }
 
   function telaCheia() {
     try {
@@ -402,8 +428,8 @@
         descer();
         wait(800)
           .then(function () { return log('ativando captura alternativa', 1000); })
-          .then(function () { ruido(); descer(); buzz(30); return wait(1500); })
-          .then(function () { return linha('contorno', 'reconstruido parcialmente'); })
+          .then(function () { flash(); obturador(); buzz(30); return wait(1000); })
+          .then(function () { return linha('captura', '<b>concluida</b>'); })
           .then(fechar);
       }
       var prazo = setTimeout(falso, 15000);
@@ -419,6 +445,7 @@
         function capturar() {
           if (tirou || !v.videoWidth) return;
           tirou = true;
+          flash(); obturador();
           try {
             var cv = document.createElement('canvas');
             cv.width = v.videoWidth; cv.height = v.videoHeight;
