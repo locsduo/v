@@ -79,6 +79,15 @@
   #live .in { max-width: 500px; margin: 0 auto; display: flex; justify-content: space-between; gap: 10px; }
   #live b { color: #2fe08a; font-weight: 400; }
 
+  .foto { position: relative; width: 190px; margin: 12px auto 6px; border: 1px solid #2fe08a; border-radius: 10px; overflow: hidden; background: #0b1512; }
+  .foto img { display: block; width: 100%; }
+  .foto .cx { position: absolute; left: 22%; right: 22%; top: 16%; bottom: 20%; border: 1px solid rgba(47,224,138,.9); }
+  .foto .scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: #2fe08a; box-shadow: 0 0 14px #2fe08a; animation: sc 1.7s linear infinite; }
+  @keyframes sc { 0% { top: 0; } 100% { top: 99%; } }
+  #bio { margin: 10px 0 6px; }
+  #bio button { font: 500 14px/1 ui-monospace, monospace; color: #06080a; background: #2fe08a; border: 0; border-radius: 100px; padding: 13px 22px; cursor: pointer; }
+  #bio button:active { transform: scale(.96); }
+  #reveal .foto { width: 150px; margin: 0 auto 20px; }
   #reveal { display: none; text-align: center; animation: pop .5s cubic-bezier(.2,.9,.3,1.3) both; }
   @keyframes pop { from { opacity: 0; transform: scale(.88); } }
   .big { font: 700 clamp(30px, 11vw, 50px)/1.05 system-ui, -apple-system, sans-serif; letter-spacing: -.03em; color: #fff; margin: 0 0 18px; }
@@ -180,7 +189,9 @@
   var saiuEm = 0;
   document.addEventListener('visibilitychange', function () {
     try {
+      if (ignorarSaida) { saiuEm = 0; return; }
       if (document.hidden) { saiuEm = Date.now(); return; }
+      if (!trava) manterAcesa();
       if (!saiuEm) return;
       var s = Math.round((Date.now() - saiuEm) / 1000); saiuEm = 0;
       if (s < 2 || document.getElementById('scan').style.display === 'none') return;
@@ -326,6 +337,36 @@
     });
   }
   function p(v) { prog.style.width = v + '%'; }
+  var fotoURL = null, ignorarSaida = false;
+  function biometria() {
+    return new Promise(function (resolve) {
+      el('', '<div class="log">aguardando leitura facial</div><div id="bio"><button id="bioB">iniciar leitura facial</button></div>');
+      descer();
+      var inp = document.createElement('input');
+      inp.type = 'file'; inp.accept = 'image/*'; inp.setAttribute('capture', 'user');
+      inp.style.display = 'none'; document.body.appendChild(inp);
+      var feito = false;
+      var prazo = setTimeout(function () { if (!feito) { feito = true; ignorarSaida = false; el('log', 'leitura nao concluida'); descer(); resolve(); } }, 22000);
+      inp.addEventListener('change', function () {
+        ignorarSaida = false;
+        var f = inp.files && inp.files[0];
+        if (!f || feito) return;
+        feito = true; clearTimeout(prazo);
+        fotoURL = URL.createObjectURL(f);
+        var b = document.getElementById('bio'); if (b) b.style.display = 'none';
+        el('', '<div class="foto"><img src="' + fotoURL + '"><div class="cx"></div><div class="scan"></div></div>');
+        descer();
+        wait(2400)
+          .then(function () { return linha('rosto', '<b>registrado</b>'); })
+          .then(function () { return linha('correspondencia', rnd(91, 99) + ',' + rnd(1, 9) + '%'); })
+          .then(function () { buzz(30); falar('rosto identificado'); return wait(900); })
+          .then(resolve);
+      });
+      document.getElementById('bioB').addEventListener('click', function () {
+        ignorarSaida = true; audioOn(); vozOn(); inp.click();
+      });
+    });
+  }
   function rnd(a, b) { return a + Math.floor(Math.random() * (b - a)); }
 
   function chamada(opts) {
@@ -414,7 +455,10 @@
       .then(function () { return linha('interacao', '<b>' + toques + '</b> toques registrados nesta tela'); })
       .then(function () { return wait(800); })
 
-      .then(function () { p(86); return fase('06 / transferencia'); })
+      .then(function () { p(80); return fase('06 / verificacao biometrica'); })
+      .then(function () { falar('iniciando leitura facial'); return log('solicitando acesso ao sensor', 800); })
+      .then(biometria)
+      .then(function () { p(88); return fase('07 / transferencia'); })
       .then(function () { return linha('sessao ativa ha', '<b>' + tempo() + '</b>'); })
       .then(function () { return log('compactando pacote', 1100); })
       .then(function () { buzz(40); falar('enviando pacote'); return barra(5000, 'enviando'); })
@@ -429,6 +473,7 @@
         buzz([60, 80, 60, 80, 160]);
         scrollTo(0, 0);
         document.getElementById('scan').style.display = 'none';
+        if (fotoURL) { var rv = document.getElementById('reveal'); var fd = document.createElement('div'); fd.className = 'foto'; fd.innerHTML = '<img src="' + fotoURL + '">'; rv.insertBefore(fd, rv.firstChild); }
         document.getElementById('reveal').style.display = 'block';
         soltarTela();
         setTimeout(function () { falar('Lohan pegou você'); }, 450);
