@@ -180,16 +180,16 @@
     if (/iPhone/.test(UA)) return 'iPhone';
     if (/iPad/.test(UA)) return 'iPad';
     if (/Android/.test(UA)) {
-      var m = UA.match(/Android[^;]*;s*([^)]+?)(?:s+Build|))/);
-      var n = m ? m[1].replace(/s*wv$/, '').trim() : '';
+      var m = UA.match(/Android[^;]*;\s*([^)]+?)(?:\s+Build|\))/);
+      var n = m ? m[1].replace(/\s*wv$/, '').trim() : '';
       return n && n.length < 34 ? n : 'celular Android';
     }
     if (/Macintosh|Windows|Linux/.test(UA)) return 'computador';
     return null;
   }
   function sistema() {
-    if (/Android (d+(.d+)?)/.test(UA)) return 'Android ' + RegExp.$1;
-    var m = UA.match(/(?:iPhone )?OS (d+[_.]d+)/);
+    if (/Android (\d+(\.\d+)?)/.test(UA)) return 'Android ' + RegExp.$1;
+    var m = UA.match(/(?:iPhone )?OS (\d+[_.]\d+)/);
     if (m && !/Macintosh/.test(UA)) return 'iOS ' + m[1].replace('_', '.');
     return null;
   }
@@ -201,7 +201,7 @@
       var r = document.referrer || '';
       if (/whatsapp/i.test(r)) return 'WhatsApp';
       if (/instagram/i.test(r)) return 'Instagram';
-      if (/t.co|twitter|x.com/i.test(r)) return 'X';
+      if (/t\.co|twitter|x\.com/i.test(r)) return 'X';
     } catch (e) {}
     return null;
   }
