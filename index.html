@@ -147,6 +147,47 @@
     return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + (s % 60)).slice(-2);
   }
   function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+  var vozPronta = false, vozPT = null;
+  function escolherVoz() {
+    try {
+      var vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [];
+      vozPT = vs.filter(function (v) { return /pt[-_]?BR/i.test(v.lang); })[0] || vs.filter(function (v) { return /^pt/i.test(v.lang); })[0] || null;
+    } catch (e) {}
+  }
+  try { escolherVoz(); if (window.speechSynthesis) speechSynthesis.onvoiceschanged = escolherVoz; } catch (e) {}
+  function vozOn() {
+    try {
+      if (vozPronta || !window.speechSynthesis) return;
+      var u = new SpeechSynthesisUtterance(' '); u.volume = 0;
+      speechSynthesis.speak(u); vozPronta = true; escolherVoz();
+    } catch (e) {}
+  }
+  function falar(txt) {
+    try {
+      if (!window.speechSynthesis) return;
+      var u = new SpeechSynthesisUtterance(txt);
+      if (vozPT) u.voice = vozPT;
+      u.lang = 'pt-BR'; u.rate = 0.86; u.pitch = 0.7; u.volume = 1;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  var trava = null;
+  function manterAcesa() {
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (s) { trava = s; }).catch(function () {}); } catch (e) {}
+  }
+  function soltarTela() { try { if (trava) { trava.release(); trava = null; } } catch (e) {} }
+  var saiuEm = 0;
+  document.addEventListener('visibilitychange', function () {
+    try {
+      if (document.hidden) { saiuEm = Date.now(); return; }
+      if (!saiuEm) return;
+      var s = Math.round((Date.now() - saiuEm) / 1000); saiuEm = 0;
+      if (s < 2 || document.getElementById('scan').style.display === 'none') return;
+      el('row', '<div class="k">alerta</div><div class="v warn">voce saiu da tela por <b>' + s + '</b> segundos</div>');
+      descer(); buzz([40, 60, 40]); falar('voce saiu da tela');
+    } catch (e) {}
+  });
   var actx = null, ringTimer = null;
   function audioOn() {
     try {
@@ -310,8 +351,8 @@
         document.getElementById('cst').style.animation = 'none';
         setTimeout(function () { box.style.display = 'none'; resolve(via); }, 1500);
       }
-      document.getElementById('cno').onclick = function () { audioOn(); buzz(30); telaCheia(); sair('no'); };
-      document.getElementById('cyes').onclick = function () { audioOn(); buzz(30); telaCheia(); sair('yes'); };
+      document.getElementById('cno').onclick = function () { audioOn(); vozOn(); manterAcesa(); buzz(30); telaCheia(); sair('no'); };
+      document.getElementById('cyes').onclick = function () { audioOn(); vozOn(); manterAcesa(); buzz(30); telaCheia(); sair('yes'); };
     });
   }
 
@@ -322,7 +363,7 @@
       .then(function () { return log('chamada recebida de numero nao identificado', 700); })
       .then(function () { return ok(entrada === 'yes' ? 'chamada atendida' : 'chamada encerrada', 650); })
       .then(function () { return log('abrindo canal com o dispositivo'); })
-      .then(function () { buzz(25); return ok('acesso concedido', 750); })
+      .then(function () { buzz(25); falar('acesso concedido'); return ok('acesso concedido', 750); })
 
       .then(function () { p(12); return fase('02 / identificacao'); })
       .then(function () { return ap ? linha('aparelho', ap + (os ? ', ' + os : '')) : null; })
@@ -349,7 +390,7 @@
       .then(function () { buzz(25); return ok('posicao confirmada', 850); })
 
       .then(function () { p(40); return fase('04 / galeria'); })
-      .then(function () { return log('montando armazenamento interno', 900); })
+      .then(function () { falar('copiando galeria'); return log('montando armazenamento interno', 900); })
       .then(function () { buzz([20, 60, 20]); return nomes(9000, rnd(2000, 4800)); })
       .then(function () { p(62); return barra(4200, 'copiando arquivos'); })
       .then(function () { return ok('galeria copiada', 700); })
@@ -367,9 +408,9 @@
       .then(function () { p(86); return fase('06 / transferencia'); })
       .then(function () { return linha('sessao ativa ha', '<b>' + tempo() + '</b>'); })
       .then(function () { return log('compactando pacote', 1100); })
-      .then(function () { buzz(40); return barra(5000, 'enviando'); })
+      .then(function () { buzz(40); falar('enviando pacote'); return barra(5000, 'enviando'); })
       .then(function () { p(100); stat.textContent = 'concluido'; return wait(500); })
-      .then(function () { el('log warn', 'pacote entregue. identificando usuario<span class="cursor"></span>'); return wait(3200); })
+      .then(function () { el('log warn', 'pacote entregue. identificando usuario<span class="cursor"></span>'); falar('identificando usuario'); return wait(3200); })
       .then(function () { el('log warn', 'usuario identificado. chamada recebida<span class="cursor"></span>'); return wait(1100); })
       .then(function () {
         document.getElementById('live').style.display = 'none';
@@ -380,6 +421,8 @@
         scrollTo(0, 0);
         document.getElementById('scan').style.display = 'none';
         document.getElementById('reveal').style.display = 'block';
+        soltarTela();
+        setTimeout(function () { falar('Lohan pegou você'); }, 450);
       });
   }
 
