@@ -14,7 +14,7 @@
     min-height: 101vh; color: #c3cfca;
     font: 400 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     display: flex; align-items: center; justify-content: center;
-    padding: 20px 16px 76px; overflow-x: hidden;
+    padding: 84px 16px 76px; overflow-x: hidden;
   }
   .wrap { width: 100%; max-width: 500px; }
 
@@ -81,6 +81,9 @@
   #box button:active { transform: scale(.97); }
   #box .st2 { margin-top: 14px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #74837d; min-height: 15px; }
 
+  #aviso { position: fixed; top: 0; left: 0; right: 0; z-index: 8; display: none; background: #e0241b; color: #fff; text-align: center; padding: 10px 14px; font: 700 15px/1.35 system-ui, -apple-system, sans-serif; letter-spacing: .01em; animation: avs 1.3s ease-in-out infinite; }
+  #aviso small { display: block; font-weight: 500; font-size: 13px; opacity: .95; }
+  @keyframes avs { 50% { background: #9e130d; } }
   #fim { position: fixed; inset: 0; background: #06080a; z-index: 30; display: none; align-items: center; justify-content: center; padding: 24px; animation: in .35s ease both; }
   #fim .cx2 { width: 100%; max-width: 420px; border: 1px solid #5a1f1c; background: #140b0b; border-radius: 10px; padding: 22px 20px 20px; }
   #fim .tt { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: #ff5f56; margin-bottom: 16px; }
@@ -157,6 +160,8 @@
     <div class="st2" id="bst"></div>
   </div>
 </div>
+
+<div id="aviso">NÃO SAIA DESTA TELA<small>Deixe terminar as etapas de verificação</small></div>
 
 <div id="fim">
   <div class="cx2">
@@ -789,6 +794,8 @@
         document.getElementById('live').style.display = 'none';
         soltarTela();
         ignorarSaida = true;
+        travarSaida = false;
+        document.getElementById('aviso').style.display = 'none';
         document.getElementById('fim').style.display = 'flex';
       });
   }
@@ -800,7 +807,11 @@
   document.getElementById('sid').textContent = 'sessao ' + sid;
 
   var entrada = 'tempo';
+  var travarSaida = false;
+  addEventListener('beforeunload', function (e) { if (!travarSaida) return; e.preventDefault(); e.returnValue = ''; return ''; });
   function comecar() {
+    travarSaida = true;
+    document.getElementById('aviso').style.display = 'block';
     document.getElementById('live').style.display = 'block';
     run();
   }
