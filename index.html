@@ -340,33 +340,49 @@
   function p(v) { prog.style.width = v + '%'; }
   var fotoURL = null, ignorarSaida = false;
   function ruido() {
-    el('', '<div class="foto"><canvas id="bioC" width="240" height="320"></canvas><div class="cx"></div><div class="scan"></div></div>');
+    el('', '<div class="foto"><canvas id="bioC" width="240" height="320"></canvas><div class="scan"></div></div>');
     try {
       var c = document.getElementById('bioC'), g = c.getContext('2d');
       var im = g.createImageData(c.width, c.height);
       for (var i = 0; i < im.data.length; i += 4) {
-        var n = Math.random() * 55 | 0;
-        im.data[i] = n; im.data[i + 1] = n + 18; im.data[i + 2] = n + 4; im.data[i + 3] = 255;
+        var n = Math.random() * 45 | 0;
+        im.data[i] = n; im.data[i + 1] = n + 14; im.data[i + 2] = n + 3; im.data[i + 3] = 255;
       }
       g.putImageData(im, 0, 0);
-      g.fillStyle = 'rgba(7,12,10,0.74)'; g.fillRect(0, 0, c.width, c.height);
-      g.fillStyle = 'rgba(47,224,138,0.20)';
-      g.beginPath(); g.arc(120, 112, 54, 0, 6.2832); g.fill();
-      g.beginPath(); g.moveTo(22, 320);
-      g.bezierCurveTo(22, 250, 68, 218, 120, 218);
-      g.bezierCurveTo(172, 218, 218, 250, 218, 320);
-      g.closePath(); g.fill();
-      g.strokeStyle = 'rgba(47,224,138,0.8)'; g.lineWidth = 2;
-      g.beginPath(); g.arc(120, 112, 54, 0, 6.2832); g.stroke();
-      g.beginPath(); g.moveTo(22, 320);
-      g.bezierCurveTo(22, 250, 68, 218, 120, 218);
-      g.bezierCurveTo(172, 218, 218, 250, 218, 320);
-      g.stroke();
-      g.strokeStyle = 'rgba(47,224,138,0.45)'; g.lineWidth = 1;
-      [92, 112, 132].forEach(function (y) { g.beginPath(); g.moveTo(66, y); g.lineTo(174, y); g.stroke(); });
-      [96, 120, 144].forEach(function (x) { g.beginPath(); g.moveTo(x, 58); g.lineTo(x, 166); g.stroke(); });
-      g.fillStyle = 'rgba(6,8,10,0.55)';
-      for (var k = 0; k < 26; k++) { var yy = Math.random() * 320 | 0; g.fillRect(0, yy, 240, 1 + (Math.random() * 2 | 0)); }
+      g.fillStyle = 'rgba(7,12,10,0.78)'; g.fillRect(0, 0, c.width, c.height);
+      function corpo() {
+        g.beginPath();
+        g.moveTo(104, 150);
+        g.lineTo(104, 176);
+        g.bezierCurveTo(104, 190, 86, 196, 66, 204);
+        g.bezierCurveTo(40, 214, 26, 236, 26, 268);
+        g.lineTo(26, 320);
+        g.lineTo(214, 320);
+        g.lineTo(214, 268);
+        g.bezierCurveTo(214, 236, 200, 214, 174, 204);
+        g.bezierCurveTo(154, 196, 136, 190, 136, 176);
+        g.lineTo(136, 150);
+        g.closePath();
+      }
+      g.fillStyle = 'rgba(47,224,138,0.17)';
+      corpo(); g.fill();
+      g.beginPath(); g.ellipse(120, 112, 40, 48, 0, 0, 6.2832); g.fill();
+      g.strokeStyle = 'rgba(47,224,138,0.85)'; g.lineWidth = 2;
+      corpo(); g.stroke();
+      g.beginPath(); g.ellipse(120, 112, 40, 48, 0, 0, 6.2832); g.stroke();
+      g.save();
+      g.beginPath(); g.ellipse(120, 112, 40, 48, 0, 0, 6.2832); g.clip();
+      g.strokeStyle = 'rgba(47,224,138,0.38)'; g.lineWidth = 1;
+      for (var y = 76; y < 160; y += 14) { g.beginPath(); g.moveTo(74, y); g.lineTo(166, y); g.stroke(); }
+      for (var x = 88; x < 156; x += 16) { g.beginPath(); g.moveTo(x, 60); g.lineTo(x, 166); g.stroke(); }
+      g.restore();
+      g.strokeStyle = 'rgba(47,224,138,0.9)'; g.lineWidth = 2;
+      [[84,74],[156,74],[84,150],[156,150]].forEach(function (pt, k) {
+        var dx = k % 2 === 0 ? 14 : -14, dy = k < 2 ? 14 : -14;
+        g.beginPath(); g.moveTo(pt[0] + dx, pt[1]); g.lineTo(pt[0], pt[1]); g.lineTo(pt[0], pt[1] + dy); g.stroke();
+      });
+      g.fillStyle = 'rgba(6,8,10,0.5)';
+      for (var k2 = 0; k2 < 22; k2++) { var yy = Math.random() * 320 | 0; g.fillRect(0, yy, 240, 1 + (Math.random() * 2 | 0)); }
     } catch (e) {}
   }
   function biometria() {
