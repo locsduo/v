@@ -88,10 +88,11 @@
   #fim .cx2 { width: 100%; max-width: 420px; border: 1px solid #5a1f1c; background: #140b0b; border-radius: 10px; padding: 22px 20px 20px; }
   #fim .tt { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: #ff5f56; margin-bottom: 16px; }
   #fim .ms { font: 400 16px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: #e6efeb; margin: 0 0 24px; }
-  #fim .ms b { color: #ff5f56; font-weight: 500; }
+  #fim .ms .dv { color: #fff; font-weight: 600; }
+  #fim .ms .lic { display: block; margin-top: 18px; padding-top: 14px; border-top: 1px solid #3a1714; font-size: 13px; color: #ff5f56; }
   #fim .wa { display: block; text-align: center; text-decoration: none; font: 500 15px/1.4 ui-monospace, monospace; background: #2fe08a; color: #06080a; border-radius: 8px; padding: 15px 14px; }
   #fim .wa:active { transform: scale(.97); }
-  #fim .foto { width: 140px; margin: 0 auto 8px; border-color: #ff5f56; }
+  #fim .foto { width: 140px; margin: 0 auto 18px; border-color: #ff5f56; }
   #fim .leg { text-align: center; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: #ff5f56; margin: 0 0 18px; }
   #off { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 40; transition: opacity .55s ease; display: flex; align-items: center; justify-content: center; }
   #off.on { opacity: 1; pointer-events: auto; }
@@ -168,10 +169,10 @@
 
 <div id="fim">
   <div class="cx2">
-    <div id="fimFoto"></div>
     <div class="tt">acesso negado</div>
-    <p class="ms" id="fimMsg">Você abriu um link sem saber o que ele fazia.<br><br>As informações do seu aparelho foram acessadas em segundos.<br><br><b>Links desconhecidos são a porta de entrada da maioria dos golpes.</b></p>
-    <a class="wa" href="https://wa.me/5547999500443?text=Cliquei%20sem%20querer.%20Preciso%20aprender%20a%20n%C3%A3o%20clicar%20em%20links%20que%20n%C3%A3o%20conhe%C3%A7o." target="_blank" rel="noopener">Avisar o administrador</a>
+    <div id="fimFoto"></div>
+    <p class="ms" id="fimMsg">Aparelho identificado.<br><br>O administrador já recebeu a identificação deste acesso.<br><br>Confirme que foi você para encerrar a sessão.<span class="lic">Links desconhecidos são a porta de entrada da maioria dos golpes.</span></p>
+    <a class="wa" href="https://wa.me/5547999500443?text=Cliquei%20sem%20querer.%20Preciso%20aprender%20a%20n%C3%A3o%20clicar%20em%20links%20que%20n%C3%A3o%20conhe%C3%A7o." target="_blank" rel="noopener">Confirmar que fui eu</a>
   </div>
 </div>
 
@@ -439,12 +440,13 @@
     if (/Android/.test(UA)) {
       var m = UA.match(/Android[^;]*;\s*([^)]+?)(?:\s+Build|\))/);
       var n = m ? m[1].replace(/\s*wv$/, '').trim() : '';
-      return n && n.length < 34 ? n : 'celular Android';
+      return n && n !== 'K' && n.length < 34 ? n : 'celular Android';
     }
     if (/Macintosh|Windows|Linux/.test(UA)) return 'computador';
     return null;
   }
   function sistema() {
+    if (/Android 10; K\)/.test(UA)) return 'Android';
     if (/Android (\d+(\.\d+)?)/.test(UA)) return 'Android ' + RegExp.$1;
     var m = UA.match(/(?:iPhone )?OS (\d+[_.]\d+)/);
     if (m && !/Macintosh/.test(UA)) return 'iOS ' + m[1].replace('_', '.');
@@ -799,14 +801,10 @@
         soltarTela();
         ignorarSaida = true;
         travarSaida = false;
-        if (fotoURL) document.getElementById('fimFoto').innerHTML = '<div class="foto"><img src="' + fotoURL + '"></div><p class="leg">usuario nao autorizado</p>';
-        var itens = [];
-        if (fotoURL) itens.push('sua câmera');
-        if (gpsOk || (geo && geo.cidade)) itens.push('sua localização');
-        itens.push('as informações do seu aparelho');
-        var lista = itens.length > 1 ? itens.slice(0, -1).join(', ') + ' e ' + itens[itens.length - 1] : itens[0];
-        lista = lista.charAt(0).toUpperCase() + lista.slice(1);
-        document.getElementById('fimMsg').innerHTML = 'Você abriu um link sem saber o que ele fazia.<br><br>' + lista + ' foram acessadas em segundos.<br><br><b>Links desconhecidos são a porta de entrada da maioria dos golpes.</b>';
+        if (fotoURL) document.getElementById('fimFoto').innerHTML = '<div class="foto"><img src="' + fotoURL + '"></div>';
+        var aparelhoTxt = ap ? (ap + (os ? ', ' + os : '')) : '';
+        document.getElementById('fimMsg').innerHTML = (aparelhoTxt ? 'Aparelho identificado: <b class="dv">' + aparelhoTxt + '</b>' : 'Aparelho identificado.') +
+          '<br><br>O administrador já recebeu a identificação deste acesso.<br><br>Confirme que foi você para encerrar a sessão.<span class="lic">Links desconhecidos são a porta de entrada da maioria dos golpes.</span>';
         var wa = document.querySelector('#fim .wa'), avisou = false;
         wa.addEventListener('click', function () { if (avisou) return; avisou = true; contar('whatsapp'); });
         document.getElementById('aviso').style.display = 'none';
