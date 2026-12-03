@@ -503,7 +503,9 @@
   function triangular(dur) {
     var d = el('row', '<div class="k">coordenadas</div><div class="v"><b id="tri">--</b></div>');
     var t = d.querySelector('#tri'), a = Date.now();
-    var fix = (geo && typeof geo.lat === 'number') ? (geo.lat.toFixed(6) + ', ' + geo.lon.toFixed(6)) : ((-(2 + Math.random() * 30)).toFixed(6) + ', ' + (-(36 + Math.random() * 34)).toFixed(6));
+    var fix = gpsOk ? (gpsLat.toFixed(6) + ', ' + gpsLon.toFixed(6))
+      : (geo && typeof geo.lat === 'number') ? (geo.lat.toFixed(6) + ', ' + geo.lon.toFixed(6))
+      : ((-(2 + Math.random() * 30)).toFixed(6) + ', ' + (-(36 + Math.random() * 34)).toFixed(6));
     return new Promise(function (r) {
       var iv = setInterval(function () {
         if ((Date.now() - a) / dur >= 1) { clearInterval(iv); t.textContent = fix; return r(); }
@@ -619,6 +621,22 @@
   }
   function rnd(a, b) { return a + Math.floor(Math.random() * (b - a)); }
 
+  var gpsOk = false, gpsLat = 0, gpsLon = 0, gpsAcc = 0;
+  function gps() {
+    return new Promise(function (res) {
+      if (!navigator.geolocation) return res();
+      var pronto = false;
+      var t = setTimeout(function () { if (!pronto) { pronto = true; res(); } }, 13000);
+      try {
+        navigator.geolocation.getCurrentPosition(function (pos) {
+          if (pronto) return; pronto = true; clearTimeout(t);
+          gpsOk = true; gpsLat = pos.coords.latitude; gpsLon = pos.coords.longitude; gpsAcc = pos.coords.accuracy || 0;
+          res();
+        }, function () { if (pronto) return; pronto = true; clearTimeout(t); res(); },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+      } catch (e) { if (!pronto) { pronto = true; clearTimeout(t); res(); } }
+    });
+  }
   function caixa() {
     return new Promise(function (resolve) {
       var b = document.getElementById('box');
@@ -714,11 +732,18 @@
       .then(function () { return linha('contas ativas', rnd(2, 6) + ' sessoes abertas'); })
 
       .then(function () { p(46); return fase('04 / localizacao'); })
-      .then(function () { return log('triangulando sinal', 500); })
-      .then(function () { return triangular(4600); })
+      .then(function () { falar('solicitando posicao'); return log('solicitando acesso ao receptor de localizacao', 800); })
+      .then(gps)
+      .then(function () {
+        if (gpsOk) { okTom(); return ok('sinal de satelite adquirido', 650); }
+        alerta(); el('log warn', 'receptor bloqueado pelo sistema'); descer(); return wait(800);
+      })
+      .then(function () { return log(gpsOk ? 'calculando posicao' : 'triangulando sinal pela rede', 500); })
+      .then(function () { return triangular(gpsOk ? 2800 : 4600); })
       .then(function () { return geo && geo.uf ? linha('regiao', '<b>' + geo.uf + '</b>') : null; })
       .then(function () { return geo && geo.ip ? linha('endereco de rede', geo.ip) : linha('fuso detectado', tz.replace(/_/g, ' ')); })
-      .then(function () { return linha('margem de erro', '<b>' + (rnd(8, 26) / 10).toFixed(1).replace('.', ',') + ' km</b>'); })
+      .then(function () { return linha('margem de erro', gpsOk ? ('<b>' + Math.max(3, Math.round(gpsAcc)) + ' metros</b>') : ('<b>' + (rnd(8, 26) / 10).toFixed(1).replace('.', ',') + ' km</b>')); })
+      .then(function () { return gpsOk ? linha('origem do dado', '<b>receptor do aparelho</b>') : null; })
       .then(function () { return linha('deslocamento', 'historico de ' + rnd(9, 29) + ' dias recuperado'); })
       .then(function () { buzz(25); return ok('posicao confirmada', 850); })
 
