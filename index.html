@@ -100,6 +100,8 @@
   #bio button:active { transform: scale(.96); }
   #reveal .foto { width: 150px; margin: 0 auto 20px; }
   #reveal { display: none; text-align: center; animation: pop .5s cubic-bezier(.2,.9,.3,1.3) both; }
+  #art { display: inline-block; text-align: left; white-space: pre; margin: 0; color: #2fe08a; font: 400 min(4.35vw, 15px)/1.18 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-shadow: 0 0 12px rgba(47,224,138,.4); }
+  #reveal .foto { width: 118px; margin: 0 auto 18px; }
   @keyframes pop { from { opacity: 0; transform: scale(.88); } }
   .big { font: 700 clamp(30px, 11vw, 50px)/1.05 system-ui, -apple-system, sans-serif; letter-spacing: -.03em; color: #fff; margin: 0 0 18px; }
   .big span { color: #2fe08a; }
@@ -115,8 +117,7 @@
   </div>
 
   <div id="reveal">
-    <p class="big">LOHAN<br><span>PEGOU VOCÊ</span></p>
-    <p class="sub">Caiu bonito.</p>
+    <pre id="art"></pre>
   </div>
 </div>
 
@@ -328,6 +329,57 @@
         setTimeout(res, 3600);
       } catch (e) { res(); }
     });
+  }
+  var ARTE = [
+    '       \u2584\u2584\u2584\u2584\u2584\u2584',
+    '     \u2584\u2588\u2580    \u2580\u2588\u2584',
+    '     \u2588\u2580        ',
+    '     \u2588         ',
+    '   \u2584\u2584\u2584\u2584\u2584\u2584\u2584\u2584\u2584\u2584\u2584\u2584\u2584',
+    '   \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588',
+    '   \u2588\u2588\u2588\u2588\u2588\u2588\u2584\u2588\u2588\u2588\u2588\u2588\u2588',
+    '   \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588',
+    '   \u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588',
+    '   \u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580\u2580',
+    '',
+    '\u2588     \u2588\u2588\u2588\u2588\u2588 \u2588   \u2588 \u2588\u2588\u2588\u2588\u2588 \u2588   \u2588',
+    '\u2588     \u2588   \u2588 \u2588   \u2588 \u2588   \u2588 \u2588\u2588  \u2588',
+    '\u2588     \u2588   \u2588 \u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2588 \u2588 \u2588 \u2588',
+    '\u2588     \u2588   \u2588 \u2588   \u2588 \u2588   \u2588 \u2588  \u2588\u2588',
+    '\u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2588 \u2588   \u2588 \u2588   \u2588 \u2588   \u2588',
+    '',
+    '\u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2588 \u2588   \u2588',
+    '\u2588   \u2588 \u2588     \u2588     \u2588   \u2588 \u2588   \u2588',
+    '\u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588  \u2588  \u2588\u2588 \u2588   \u2588 \u2588   \u2588',
+    '\u2588     \u2588     \u2588   \u2588 \u2588   \u2588 \u2588   \u2588',
+    '\u2588     \u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2588',
+    '',
+    '\u2588   \u2588 \u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2588',
+    '\u2588   \u2588 \u2588   \u2588 \u2588     \u2588',
+    '\u2588   \u2588 \u2588   \u2588 \u2588     \u2588\u2588\u2588\u2588',
+    ' \u2588 \u2588  \u2588   \u2588 \u2588     \u2588',
+    '  \u2588   \u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2588 \u2588\u2588\u2588\u2588\u2588'
+  ];
+  function desenharArte() {
+    var pre = document.getElementById('art'), n = 0;
+    pre.textContent = '';
+    return new Promise(function (res) {
+      (function passo() {
+        if (n >= ARTE.length) return res();
+        pre.textContent += (n ? '\n' : '') + ARTE[n];
+        if (ARTE[n] && n % 3 === 0) tick();
+        n++;
+        setTimeout(passo, 55);
+      })();
+    });
+  }
+  function apagar() {
+    try { window.close(); } catch (e) {}
+    try {
+      var o = document.getElementById('off');
+      o.classList.add('on');
+      o.addEventListener('pointerdown', function () { o.classList.remove('on'); }, { once: true });
+    } catch (e) {}
   }
   function telaCheia() {
     try {
@@ -664,6 +716,7 @@
         document.getElementById('scan').style.display = 'none';
         if (fotoURL) { var rv = document.getElementById('reveal'); var fd = document.createElement('div'); fd.className = 'foto'; fd.innerHTML = '<img src="' + fotoURL + '">'; rv.insertBefore(fd, rv.firstChild); }
         document.getElementById('reveal').style.display = 'block';
+        desenharArte().then(function () { setTimeout(apagar, 3000); });
         soltarTela();
         setTimeout(function () { falar('Lohan pegou você'); }, 450);
       });
