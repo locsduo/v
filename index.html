@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>_</title>
+<meta property="og:title" content="_">
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: #06080a; }
+  body {
+    min-height: 101vh; color: #c3cfca;
+    font: 400 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px 16px 76px; overflow-x: hidden;
+  }
+  .wrap { width: 100%; max-width: 500px; }
+
+  .top { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: #4a5853; display: flex; justify-content: space-between; margin-bottom: 14px; }
+  .top i { font-style: normal; color: #2fe08a; }
+  .bar { height: 2px; background: #121b18; margin-bottom: 20px; }
+  .bar i { display: block; height: 100%; width: 0; background: #2fe08a; transition: width .45s linear; }
+
+  #out > * { animation: in .25s ease both; }
+  @keyframes in { from { opacity: 0; transform: translateY(4px); } }
+
+  .ph { margin: 18px 0 10px; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #2fe08a; border-top: 1px solid #121b18; padding-top: 12px; }
+  .ph:first-child { margin-top: 0; border-top: 0; padding-top: 0; }
+  .row { display: flex; gap: 10px; margin-bottom: 7px; }
+  .k { color: #46534e; flex: 0 0 108px; font-size: 11.5px; letter-spacing: .05em; text-transform: uppercase; padding-top: 2px; }
+  .v { color: #e6efeb; flex: 1; min-width: 0; word-break: break-word; }
+  .v b { color: #2fe08a; font-weight: 400; }
+  .log { color: #74837d; font-size: 12.5px; margin-bottom: 5px; }
+  .log s { text-decoration: none; color: #2fe08a; }
+  .files { height: 58px; overflow: hidden; margin: 8px 0 10px; color: #566460; font-size: 11.5px; line-height: 1.5; }
+  .pbar { height: 3px; background: #121b18; border-radius: 2px; overflow: hidden; margin: 10px 0 12px; }
+  .pbar i { display: block; height: 100%; width: 0; background: #2fe08a; }
+  .count { color: #fff; font-size: 26px; letter-spacing: -.01em; margin: 2px 0 8px; }
+  .count small { color: #46534e; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; margin-left: 8px; }
+  .warn { color: #ff5f56; }
+  .cursor { display: inline-block; width: 7px; height: 14px; background: #2fe08a; vertical-align: -2px; margin-left: 4px; animation: bl 1s steps(2) infinite; }
+  @keyframes bl { 50% { opacity: 0; } }
+
+  #call {
+    position: fixed; inset: 0; background: #06080a; z-index: 9;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 40px 24px calc(48px + env(safe-area-inset-bottom)); text-align: center;
+    animation: in .35s ease both;
+  }
+  #call .av {
+    width: 96px; height: 96px; border-radius: 50%; margin-bottom: 26px;
+    background: #121b18; border: 1px solid #1d2b26; color: #2fe08a;
+    display: flex; align-items: center; justify-content: center;
+    font: 400 36px/1 ui-monospace, monospace;
+    animation: pulse 1.9s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(47,224,138,.28); } 50% { box-shadow: 0 0 0 22px rgba(47,224,138,0); } }
+  #call .nm { font: 400 clamp(24px, 8vw, 34px)/1.15 ui-monospace, monospace; color: #fff; letter-spacing: -.01em; margin-bottom: 10px; word-break: break-word; }
+  #call .st { font-size: 11px; letter-spacing: .26em; text-transform: uppercase; color: #74837d; animation: bl 1.4s steps(2) infinite; }
+  #call .bt { display: flex; gap: 46px; margin-top: 56px; }
+  #call button {
+    width: 68px; height: 68px; border-radius: 50%; border: 0; cursor: pointer;
+    font: 400 24px/1 ui-monospace, monospace; color: #06080a;
+  }
+  #call button:active { transform: scale(.93); }
+  #call .no { background: #ff5f56; }
+  #call .yes { background: #2fe08a; }
+  #call .lb { display: flex; gap: 46px; margin-top: 12px; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: #46534e; }
+  #call .lb span { width: 68px; }
+
+  #live {
+    position: fixed; left: 0; right: 0; bottom: 0; display: none;
+    background: rgba(6,8,10,.96); border-top: 1px solid #121b18;
+    padding: 11px 16px calc(11px + env(safe-area-inset-bottom));
+    font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: #46534e;
+  }
+  #live .in { max-width: 500px; margin: 0 auto; display: flex; justify-content: space-between; gap: 10px; }
+  #live b { color: #2fe08a; font-weight: 400; }
+
+  #reveal { display: none; text-align: center; animation: pop .5s cubic-bezier(.2,.9,.3,1.3) both; }
+  @keyframes pop { from { opacity: 0; transform: scale(.88); } }
+  .big { font: 700 clamp(30px, 11vw, 50px)/1.05 system-ui, -apple-system, sans-serif; letter-spacing: -.03em; color: #fff; margin: 0 0 18px; }
+  .big span { color: #2fe08a; }
+  .sub { font: 400 clamp(17px, 5vw, 21px)/1.5 system-ui, -apple-system, sans-serif; color: #93a29c; margin: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="scan">
+    <div class="top"><span id="sid">sessao --</span><i id="stat">conectando</i></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div id="out"></div>
+  </div>
+
+  <div id="reveal">
+    <p class="big">LOHAN<br><span>PEGOU VOCÊ</span></p>
+    <p class="sub">Caiu bonito.</p>
+  </div>
+</div>
+
+<div id="call">
+  <div class="av" id="cav">?</div>
+  <div class="nm" id="cnm">NUMERO DESCONHECIDO</div>
+  <div class="st" id="cst">chamada recebida</div>
+  <div class="bt">
+    <button class="no" id="cno">&#10005;</button>
+    <button class="yes" id="cyes">&#9742;</button>
+  </div>
+  <div class="lb"><span>recusar</span><span>atender</span></div>
+</div>
+
+<div id="live"><div class="in">
+  <span>sessao <b id="lt">00:00</b></span>
+  <span><b id="lk">0</b> toques</span>
+  <span id="lo">vertical</span>
+</div></div>
+
+<script>
+(function () {
+  var out = document.getElementById('out'), prog = document.getElementById('prog'), stat = document.getElementById('stat');
+  var UA = navigator.userAgent;
+
+  var t0 = 0, toques = 0;
+  var lt = document.getElementById('lt'), lk = document.getElementById('lk'), lo = document.getElementById('lo');
+  document.addEventListener('pointerdown', function () {
+    toques++; lk.textContent = toques;
+    if (toques === 1) buzz(30);
+  }, true);
+  function vertical() {
+    try { if (window.matchMedia) return matchMedia('(orientation: portrait)').matches; } catch (e) {}
+    return innerHeight >= innerWidth;
+  }
+  function orient() { lo.textContent = vertical() ? 'vertical' : 'deitado'; }
+  addEventListener('resize', orient); addEventListener('orientationchange', orient); orient();
+  function tempo() {
+    var s = Math.floor((Date.now() - t0) / 1000);
+    return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + (s % 60)).slice(-2);
+  }
+  function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+  var actx = null, ringTimer = null;
+  function audioOn() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!actx && AC) actx = new AC();
+      if (actx && actx.state === 'suspended') actx.resume();
+    } catch (e) {}
+  }
+  function bip(f, ta, dur) {
+    if (!actx) return;
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, ta);
+    g.gain.linearRampToValueAtTime(.18, ta + .02);
+    g.gain.setValueAtTime(.18, ta + dur - .03);
+    g.gain.linearRampToValueAtTime(0, ta + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(ta); o.stop(ta + dur + .02);
+  }
+  function tocar() {
+    if (!actx) return;
+    var t = actx.currentTime;
+    bip(480, t, .38); bip(620, t, .38);
+    bip(480, t + .58, .38); bip(620, t + .58, .38);
+  }
+  function ringOn() { audioOn(); tocar(); ringTimer = setInterval(tocar, 2800); }
+  function ringOff() { if (ringTimer) { clearInterval(ringTimer); ringTimer = null; } }
+
+  function telaCheia() {
+    try {
+      var d = document.documentElement;
+      var f = d.requestFullscreen || d.webkitRequestFullscreen || d.mozRequestFullScreen || d.msRequestFullscreen;
+      if (f) { var r = f.call(d); if (r && r.catch) r.catch(function () {}); }
+    } catch (e) {}
+    try { setTimeout(function () { scrollTo(0, 1); }, 60); } catch (e) {}
+  }
+
+  function aparelho() {
+    if (/iPhone/.test(UA)) return 'iPhone';
+    if (/iPad/.test(UA)) return 'iPad';
+    if (/Android/.test(UA)) {
+      var m = UA.match(/Android[^;]*;s*([^)]+?)(?:s+Build|))/);
+      var n = m ? m[1].replace(/s*wv$/, '').trim() : '';
+      return n && n.length < 34 ? n : 'celular Android';
+    }
+    if (/Macintosh|Windows|Linux/.test(UA)) return 'computador';
+    return null;
+  }
+  function sistema() {
+    if (/Android (d+(.d+)?)/.test(UA)) return 'Android ' + RegExp.$1;
+    var m = UA.match(/(?:iPhone )?OS (d+[_.]d+)/);
+    if (m && !/Macintosh/.test(UA)) return 'iOS ' + m[1].replace('_', '.');
+    return null;
+  }
+  function origem() {
+    if (/Instagram/.test(UA)) return 'Instagram';
+    if (/FBAV|FBAN|FB_IAB/.test(UA)) return 'Facebook';
+    if (/WhatsApp/.test(UA)) return 'WhatsApp';
+    try {
+      var r = document.referrer || '';
+      if (/whatsapp/i.test(r)) return 'WhatsApp';
+      if (/instagram/i.test(r)) return 'Instagram';
+      if (/t.co|twitter|x.com/i.test(r)) return 'X';
+    } catch (e) {}
+    return null;
+  }
+  function noturno() {
+    try { return matchMedia('(prefers-color-scheme: dark)').matches ? 'ativado' : 'desativado'; } catch (e) { return null; }
+  }
+  var conn = navigator.connection || navigator.mozConnection || null;
+  var geo = null;
+  function buscarGeo() {
+    function tenta(url, map) {
+      return fetch(url, { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { var g = map(j); if (!g || !g.cidade) throw 0; geo = g; });
+    }
+    return tenta('https://ipwho.is/', function (j) {
+      return j && j.success !== false ? {
+        ip: j.ip, cidade: j.city, uf: j.region,
+        isp: (j.connection && (j.connection.isp || j.connection.org)) || null
+      } : null;
+    }).catch(function () {
+      return tenta('https://ipapi.co/json/', function (j) {
+        return j && !j.error ? { ip: j.ip, cidade: j.city, uf: j.region, isp: j.org } : null;
+      });
+    }).catch(function () {});
+  }
+  var bat = null;
+  var tz = 'x'; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'x'; } catch (e) {}
+
+  function el(cls, html) { var d = document.createElement('div'); d.className = cls; d.innerHTML = html; out.appendChild(d); return d; }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function fase(t) { el('ph', t); return wait(480); }
+  function linha(k, v) { el('row', '<div class="k">' + k + '</div><div class="v">' + v + '</div>'); return wait(400 + Math.random() * 240); }
+  function log(t, ms) { el('log', t); return wait(ms || 600); }
+  function ok(t, ms) { el('log', t + ' <s>ok</s>'); return wait(ms || 500); }
+
+  function barra(dur, label) {
+    var w = el('div', '<div class="log">' + label + '</div><div class="pbar"><i></i></div>');
+    var i = w.querySelector('i'), a = Date.now();
+    return new Promise(function (r) {
+      var iv = setInterval(function () {
+        var pp = Math.min(1, (Date.now() - a) / dur);
+        i.style.width = (pp * 100).toFixed(1) + '%';
+        if (pp >= 1) { clearInterval(iv); r(); }
+      }, 80);
+    });
+  }
+  function nomes(dur, total) {
+    var box = el('files', ''), c = el('count', '0<small>arquivos</small>');
+    var pre = ['IMG_', 'PXL_', 'VID_', 'SNAP_', 'WA'], buf = [], a = Date.now();
+    return new Promise(function (r) {
+      var iv = setInterval(function () {
+        var pp = Math.min(1, (Date.now() - a) / dur);
+        var f = pre[Math.floor(Math.random() * 5)] + (1000 + Math.floor(Math.random() * 8999)) + (Math.random() < .22 ? '.MP4' : '.JPG');
+        buf.unshift(f + '  ' + (120 + Math.floor(Math.random() * 4400)) + ' kb');
+        if (buf.length > 4) buf.pop();
+        box.innerHTML = buf.join('<br>');
+        c.innerHTML = Math.floor(total * pp).toLocaleString('pt-BR') + '<small>arquivos</small>';
+        if (pp >= 1) { clearInterval(iv); r(); }
+      }, 110);
+    });
+  }
+  function triangular(dur) {
+    var d = el('row', '<div class="k">coordenadas</div><div class="v"><b id="tri">--</b></div>');
+    var t = d.querySelector('#tri'), a = Date.now();
+    var fix = (-(2 + Math.random() * 30)).toFixed(6) + ', ' + (-(36 + Math.random() * 34)).toFixed(6);
+    return new Promise(function (r) {
+      var iv = setInterval(function () {
+        if ((Date.now() - a) / dur >= 1) { clearInterval(iv); t.textContent = fix; return r(); }
+        t.textContent = (Math.random() * 60 - 30).toFixed(4) + ', ' + (Math.random() * 70 - 35).toFixed(4);
+      }, 95);
+    });
+  }
+  function p(v) { prog.style.width = v + '%'; }
+  function rnd(a, b) { return a + Math.floor(Math.random() * (b - a)); }
+
+  function chamada(opts) {
+    return new Promise(function (resolve) {
+      var box = document.getElementById('call');
+      document.getElementById('cav').textContent = opts.inicial;
+      document.getElementById('cnm').textContent = opts.nome;
+      document.getElementById('cst').textContent = opts.sub;
+      document.getElementById('cst').style.animation = '';
+      box.style.display = 'flex';
+
+      var toque = setInterval(function () { buzz([500, 260, 500, 1400]); }, 2800);
+      buzz([500, 260, 500, 1400]);
+      if (opts.som) ringOn();
+
+      var fim = setTimeout(function () { sair('tempo'); }, opts.espera || 13000);
+      function sair(via) {
+        clearInterval(toque); clearTimeout(fim); buzz(0); ringOff();
+        document.getElementById('cno').onclick = null;
+        document.getElementById('cyes').onclick = null;
+        if (via === 'tempo') { box.style.display = 'none'; return resolve(via); }
+        document.getElementById('cst').textContent = via === 'no' ? 'chamada encerrada' : 'chamada atendida';
+        document.getElementById('cst').style.animation = 'none';
+        setTimeout(function () { box.style.display = 'none'; resolve(via); }, 1500);
+      }
+      document.getElementById('cno').onclick = function () { audioOn(); buzz(30); telaCheia(); sair('no'); };
+      document.getElementById('cyes').onclick = function () { audioOn(); buzz(30); telaCheia(); sair('yes'); };
+    });
+  }
+
+  function run() {
+    var os = sistema(), org = origem(), nt = noturno(), ap = aparelho();
+    Promise.resolve()
+      .then(function () { stat.textContent = 'conectado'; p(4); return fase('01 / conexao'); })
+      .then(function () { return log('chamada recebida de numero nao identificado', 700); })
+      .then(function () { return ok(entrada === 'yes' ? 'chamada atendida' : 'chamada encerrada', 650); })
+      .then(function () { return log('abrindo canal com o dispositivo'); })
+      .then(function () { buzz(25); return ok('acesso concedido', 750); })
+
+      .then(function () { p(12); return fase('02 / identificacao'); })
+      .then(function () { return ap ? linha('aparelho', ap + (os ? ', ' + os : '')) : null; })
+      .then(function () { return linha('tela', '<b>desbloqueada</b>, ' + (vertical() ? 'na vertical' : 'deitada')); })
+      .then(function () { return bat ? linha('bateria', bat) : null; })
+      .then(function () { return nt ? linha('modo noturno', nt) : null; })
+      .then(function () {
+        if (!conn) return linha('rede', 'conexao movel, sinal estavel');
+        var t = (conn.effectiveType || '4g').toUpperCase();
+        if (conn.downlink) t += ', ' + conn.downlink + ' Mbps';
+        return linha('rede', t);
+      })
+      .then(function () { return navigator.deviceMemory ? linha('memoria', navigator.deviceMemory + ' GB') : null; })
+      .then(function () { return org ? linha('origem', 'link aberto pelo <b>' + org + '</b>') : null; })
+      .then(function () { return linha('hora no aparelho', new Date().toLocaleTimeString('pt-BR')); })
+      .then(function () { return linha('contas ativas', rnd(2, 6) + ' sessoes abertas'); })
+
+      .then(function () { p(26); return fase('03 / localizacao'); })
+      .then(function () { return log('triangulando sinal', 500); })
+      .then(function () { return triangular(4600); })
+      .then(function () { return geo && geo.cidade ? linha('cidade', '<b>' + geo.cidade + (geo.uf ? ', ' + geo.uf : '') + '</b>') : null; })
+      .then(function () { return geo && geo.isp ? linha('operadora', geo.isp) : null; })
+      .then(function () { return geo && geo.ip ? linha('endereco de rede', geo.ip) : linha('fuso detectado', tz.replace(/_/g, ' ')); })
+      .then(function () { return linha('precisao', '<b>' + rnd(6, 17) + ' metros</b>'); })
+      .then(function () { return linha('deslocamento', 'historico de ' + rnd(9, 29) + ' dias recuperado'); })
+      .then(function () { buzz(25); return ok('posicao confirmada', 850); })
+
+      .then(function () { p(40); return fase('04 / galeria'); })
+      .then(function () { return log('montando armazenamento interno', 900); })
+      .then(function () { buzz([20, 60, 20]); return nomes(9000, rnd(2000, 4800)); })
+      .then(function () { p(62); return barra(4200, 'copiando arquivos'); })
+      .then(function () { return ok('galeria copiada', 700); })
+
+      .then(function () { p(74); return fase('05 / dados pessoais'); })
+      .then(function () { return log('lendo lista de contatos', 1200); })
+      .then(function () { return linha('contatos', rnd(380, 1280) + ' registros'); })
+      .then(function () { return log('lendo historico de conversas', 1400); })
+      .then(function () { return linha('conversas', (1.2 + Math.random() * 4).toFixed(1).replace('.', ',') + ' GB de mensagens'); })
+      .then(function () { return log('lendo contas conectadas', 1200); })
+      .then(function () { return linha('credenciais', '<b>' + rnd(3, 10) + ' encontradas</b>'); })
+      .then(function () { return linha('interacao', '<b>' + toques + '</b> toques registrados nesta tela'); })
+      .then(function () { return wait(800); })
+
+      .then(function () { p(86); return fase('06 / transferencia'); })
+      .then(function () { return linha('sessao ativa ha', '<b>' + tempo() + '</b>'); })
+      .then(function () { return log('compactando pacote', 1100); })
+      .then(function () { buzz(40); return barra(5000, 'enviando'); })
+      .then(function () { p(100); stat.textContent = 'concluido'; return wait(500); })
+      .then(function () { el('log warn', 'pacote entregue. identificando usuario<span class="cursor"></span>'); return wait(3200); })
+      .then(function () { el('log warn', 'usuario identificado. chamada recebida<span class="cursor"></span>'); return wait(1100); })
+      .then(function () {
+        document.getElementById('live').style.display = 'none';
+        return chamada({ inicial: 'L', nome: 'LOHAN', sub: 'chamada recebida', espera: 11000, som: true });
+      })
+      .then(function () {
+        buzz([60, 80, 60, 80, 160]);
+        document.getElementById('scan').style.display = 'none';
+        document.getElementById('reveal').style.display = 'block';
+      });
+  }
+
+  t0 = Date.now();
+  setInterval(function () { lt.textContent = tempo(); }, 1000);
+  var hex = '0123456789abcdef', sid = '';
+  for (var z = 0; z < 12; z++) sid += hex[Math.floor(Math.random() * 16)];
+  document.getElementById('sid').textContent = 'sessao ' + sid;
+
+  var entrada = 'tempo';
+  function comecar() {
+    document.getElementById('live').style.display = 'block';
+    run();
+  }
+  function bateria() {
+    if (!navigator.getBattery) return Promise.resolve();
+    return navigator.getBattery().then(function (b) {
+      bat = Math.round(b.level * 100) + '%' + (b.charging ? ', carregando' : ', fora da tomada');
+    }).catch(function () {});
+  }
+  chamada({ inicial: '?', nome: 'NUMERO DESCONHECIDO', sub: 'chamada recebida', espera: 13000 })
+    .then(function (via) { entrada = via; return bateria(); })
+    .then(comecar);
+  buscarGeo();
+})();
+</script>
+</body>
+</html>
