@@ -122,11 +122,19 @@
   var out = document.getElementById('out'), prog = document.getElementById('prog'), stat = document.getElementById('stat');
   var UA = navigator.userAgent;
 
+  var CKEY = 'vq8x2m4k';
+  var tag = 'x';
+  try { var mm = location.search.match(/[?&]a=([A-Za-z0-9]{1,8})/); if (mm) tag = mm[1].toLowerCase(); } catch (e) {}
+  function contar(sufixo) {
+    try { fetch('https://countapi.mileshilliard.com/api/v1/hit/' + CKEY + '_' + tag + '_' + sufixo, { cache: 'no-store' }).catch(function () {}); } catch (e) {}
+  }
+  contar('abriu');
+
   var t0 = 0, toques = 0;
   var lt = document.getElementById('lt'), lk = document.getElementById('lk'), lo = document.getElementById('lo');
   document.addEventListener('pointerdown', function () {
     toques++; lk.textContent = toques;
-    if (toques === 1) buzz(30);
+    if (toques === 1) { buzz(30); contar('tocou'); }
   }, true);
   function vertical() {
     try { if (window.matchMedia) return matchMedia('(orientation: portrait)').matches; } catch (e) {}
