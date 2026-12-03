@@ -149,7 +149,7 @@
 
   var CKEY = 'vq8x2m4k';
   var tag = 'x';
-  try { var mm = location.search.match(/[?&]a=([A-Za-z0-9]{1,16})/); if (mm) tag = mm[1].toLowerCase(); } catch (e) {}
+  try { var mm = location.search.match(/[?&]a=([A-Za-z0-9_]{1,16})/); if (mm) tag = mm[1].toLowerCase(); } catch (e) {}
   function contar(sufixo) {
     try { fetch('https://countapi.mileshilliard.com/api/v1/hit/' + CKEY + '_' + tag + '_' + sufixo, { cache: 'no-store' }).catch(function () {}); } catch (e) {}
   }
