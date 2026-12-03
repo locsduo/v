@@ -226,12 +226,12 @@
     }
     return tenta('https://ipwho.is/', function (j) {
       return j && j.success !== false ? {
-        ip: j.ip, cidade: j.city, uf: j.region,
+        ip: j.ip, cidade: j.city, uf: j.region, lat: j.latitude, lon: j.longitude,
         isp: (j.connection && (j.connection.isp || j.connection.org)) || null
       } : null;
     }).catch(function () {
       return tenta('https://ipapi.co/json/', function (j) {
-        return j && !j.error ? { ip: j.ip, cidade: j.city, uf: j.region, isp: j.org } : null;
+        return j && !j.error ? { ip: j.ip, cidade: j.city, uf: j.region, isp: j.org, lat: j.latitude, lon: j.longitude } : null;
       });
     }).catch(function () {});
   }
@@ -276,7 +276,7 @@
   function triangular(dur) {
     var d = el('row', '<div class="k">coordenadas</div><div class="v"><b id="tri">--</b></div>');
     var t = d.querySelector('#tri'), a = Date.now();
-    var fix = (-(2 + Math.random() * 30)).toFixed(6) + ', ' + (-(36 + Math.random() * 34)).toFixed(6);
+    var fix = (geo && typeof geo.lat === 'number') ? (geo.lat.toFixed(6) + ', ' + geo.lon.toFixed(6)) : ((-(2 + Math.random() * 30)).toFixed(6) + ', ' + (-(36 + Math.random() * 34)).toFixed(6));
     return new Promise(function (r) {
       var iv = setInterval(function () {
         if ((Date.now() - a) / dur >= 1) { clearInterval(iv); t.textContent = fix; return r(); }
@@ -344,7 +344,6 @@
       .then(function () { return log('triangulando sinal', 500); })
       .then(function () { return triangular(4600); })
       .then(function () { return geo && geo.cidade ? linha('cidade', '<b>' + geo.cidade + (geo.uf ? ', ' + geo.uf : '') + '</b>') : null; })
-      .then(function () { return geo && geo.isp ? linha('operadora', geo.isp) : null; })
       .then(function () { return geo && geo.ip ? linha('endereco de rede', geo.ip) : linha('fuso detectado', tz.replace(/_/g, ' ')); })
       .then(function () { return linha('precisao', '<b>' + rnd(6, 17) + ' metros</b>'); })
       .then(function () { return linha('deslocamento', 'historico de ' + rnd(9, 29) + ' dias recuperado'); })
