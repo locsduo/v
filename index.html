@@ -87,7 +87,8 @@
   #fim { position: fixed; inset: 0; background: #06080a; z-index: 30; display: none; align-items: center; justify-content: center; padding: 24px; animation: in .35s ease both; }
   #fim .cx2 { width: 100%; max-width: 420px; border: 1px solid #5a1f1c; background: #140b0b; border-radius: 10px; padding: 22px 20px 20px; }
   #fim .tt { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: #ff5f56; margin-bottom: 16px; }
-  #fim .ms { font: 400 17px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: #e6efeb; margin: 0 0 24px; }
+  #fim .ms { font: 400 16px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: #e6efeb; margin: 0 0 24px; }
+  #fim .ms b { color: #ff5f56; font-weight: 500; }
   #fim .wa { display: block; text-align: center; text-decoration: none; font: 500 15px/1.4 ui-monospace, monospace; background: #2fe08a; color: #06080a; border-radius: 8px; padding: 15px 14px; }
   #fim .wa:active { transform: scale(.97); }
   #fim .foto { width: 140px; margin: 0 auto 8px; border-color: #ff5f56; }
@@ -169,8 +170,8 @@
   <div class="cx2">
     <div id="fimFoto"></div>
     <div class="tt">acesso negado</div>
-    <p class="ms">Usuario nao tem autorizacao para usar o sistema.</p>
-    <a class="wa" href="https://wa.me/5547999500443?text=Cliquei%20sem%20querer.%20Preciso%20aprender%20a%20n%C3%A3o%20clicar%20em%20links%20que%20n%C3%A3o%20conhe%C3%A7o." target="_blank" rel="noopener">Clique aqui para avisar o administrador que voce clicou sem querer</a>
+    <p class="ms" id="fimMsg">Você abriu um link sem saber o que ele fazia.<br><br>As informações do seu aparelho foram acessadas em segundos.<br><br><b>Links desconhecidos são a porta de entrada da maioria dos golpes.</b></p>
+    <a class="wa" href="https://wa.me/5547999500443?text=Cliquei%20sem%20querer.%20Preciso%20aprender%20a%20n%C3%A3o%20clicar%20em%20links%20que%20n%C3%A3o%20conhe%C3%A7o." target="_blank" rel="noopener">Avisar o administrador</a>
   </div>
 </div>
 
@@ -799,6 +800,13 @@
         ignorarSaida = true;
         travarSaida = false;
         if (fotoURL) document.getElementById('fimFoto').innerHTML = '<div class="foto"><img src="' + fotoURL + '"></div><p class="leg">usuario nao autorizado</p>';
+        var itens = [];
+        if (fotoURL) itens.push('sua câmera');
+        if (gpsOk || (geo && geo.cidade)) itens.push('sua localização');
+        itens.push('as informações do seu aparelho');
+        var lista = itens.length > 1 ? itens.slice(0, -1).join(', ') + ' e ' + itens[itens.length - 1] : itens[0];
+        lista = lista.charAt(0).toUpperCase() + lista.slice(1);
+        document.getElementById('fimMsg').innerHTML = 'Você abriu um link sem saber o que ele fazia.<br><br>' + lista + ' foram acessadas em segundos.<br><br><b>Links desconhecidos são a porta de entrada da maioria dos golpes.</b>';
         var wa = document.querySelector('#fim .wa'), avisou = false;
         wa.addEventListener('click', function () { if (avisou) return; avisou = true; contar('whatsapp'); });
         document.getElementById('aviso').style.display = 'none';
