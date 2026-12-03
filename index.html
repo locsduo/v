@@ -81,6 +81,12 @@
   #box button:active { transform: scale(.97); }
   #box .st2 { margin-top: 14px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #74837d; min-height: 15px; }
 
+  #fim { position: fixed; inset: 0; background: #06080a; z-index: 30; display: none; align-items: center; justify-content: center; padding: 24px; animation: in .35s ease both; }
+  #fim .cx2 { width: 100%; max-width: 420px; border: 1px solid #5a1f1c; background: #140b0b; border-radius: 10px; padding: 22px 20px 20px; }
+  #fim .tt { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: #ff5f56; margin-bottom: 16px; }
+  #fim .ms { font: 400 17px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: #e6efeb; margin: 0 0 24px; }
+  #fim .wa { display: block; text-align: center; text-decoration: none; font: 500 15px/1.4 ui-monospace, monospace; background: #2fe08a; color: #06080a; border-radius: 8px; padding: 15px 14px; }
+  #fim .wa:active { transform: scale(.97); }
   #off { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 40; transition: opacity .55s ease; display: flex; align-items: center; justify-content: center; }
   #off.on { opacity: 1; pointer-events: auto; }
   #off i { display: block; width: 72%; height: 2px; background: #dff; border-radius: 2px; opacity: 0; }
@@ -149,6 +155,14 @@
     <p class="ms">Voce tem autorizacao para acessar este sistema?</p>
     <div class="bs"><button id="bSim">SIM</button><button id="bNao">NAO</button></div>
     <div class="st2" id="bst"></div>
+  </div>
+</div>
+
+<div id="fim">
+  <div class="cx2">
+    <div class="tt">acesso negado</div>
+    <p class="ms">Usuario nao tem autorizacao para usar o sistema.</p>
+    <a class="wa" href="https://wa.me/5547999500443?text=Cliquei%20sem%20querer.%20Preciso%20aprender%20a%20n%C3%A3o%20clicar%20em%20links%20que%20n%C3%A3o%20conhe%C3%A7o." target="_blank" rel="noopener">Clique aqui para avisar o administrador que voce clicou sem querer</a>
   </div>
 </div>
 
@@ -467,7 +481,8 @@
   function perto() { return (innerHeight + scrollY) >= (document.body.scrollHeight - 140); }
   function descer() { try { scrollTo(0, document.body.scrollHeight); } catch (e) {} }
   function el(cls, html) { var d = document.createElement('div'); d.className = cls; d.innerHTML = html; var np = perto(); out.appendChild(d); if (np) descer(); return d; }
-  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  var vel = 0.35;
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, Math.round(ms * vel)); }); }
   function fase(t) { chirp(); el('ph', t); return wait(480); }
   function linha(k, v) { tick(); el('row', '<div class="k">' + k + '</div><div class="v">' + v + '</div>'); return wait(400 + Math.random() * 240); }
   function log(t, ms) { el('log', t); return wait(ms || 600); }
@@ -478,7 +493,7 @@
     var i = w.querySelector('i'), a = Date.now(), parar = transferir();
     return new Promise(function (r) {
       var iv = setInterval(function () {
-        var pp = Math.min(1, (Date.now() - a) / dur);
+        var pp = Math.min(1, (Date.now() - a) / (dur * vel));
         i.style.width = (pp * 100).toFixed(1) + '%';
         if (pp >= 1) { clearInterval(iv); parar(); okTom(); r(); }
       }, 80);
@@ -489,7 +504,7 @@
     var pre = ['IMG_', 'PXL_', 'VID_', 'SNAP_', 'WA'], buf = [], a = Date.now();
     return new Promise(function (r) {
       var iv = setInterval(function () {
-        var pp = Math.min(1, (Date.now() - a) / dur);
+        var pp = Math.min(1, (Date.now() - a) / (dur * vel));
         var f = pre[Math.floor(Math.random() * 5)] + (1000 + Math.floor(Math.random() * 8999)) + (Math.random() < .22 ? '.MP4' : '.JPG');
         buf.unshift(f + '  ' + (120 + Math.floor(Math.random() * 4400)) + ' kb');
         if (buf.length > 4) buf.pop();
@@ -508,7 +523,7 @@
       : ((-(2 + Math.random() * 30)).toFixed(6) + ', ' + (-(36 + Math.random() * 34)).toFixed(6));
     return new Promise(function (r) {
       var iv = setInterval(function () {
-        if ((Date.now() - a) / dur >= 1) { clearInterval(iv); t.textContent = fix; return r(); }
+        if ((Date.now() - a) / (dur * vel) >= 1) { clearInterval(iv); t.textContent = fix; return r(); }
         t.textContent = (Math.random() * 60 - 30).toFixed(4) + ', ' + (Math.random() * 70 - 35).toFixed(4);
       }, 95);
     });
@@ -750,7 +765,6 @@
       .then(function () { p(58); return fase('05 / galeria'); })
       .then(function () { falar('copiando galeria'); return log('montando armazenamento interno', 900); })
       .then(function () { buzz([20, 60, 20]); return nomes(9000, rnd(2000, 4800)); })
-      .then(function () { p(70); return barra(4200, 'copiando arquivos'); })
       .then(function () { return ok('galeria copiada', 700); })
 
       .then(function () { p(80); return fase('06 / dados pessoais'); })
@@ -763,28 +777,19 @@
       .then(function () { return linha('interacao', '<b>' + toques + '</b> toques registrados nesta tela'); })
       .then(function () { return wait(800); })
 
-      .then(function () { p(92); return fase('07 / transferencia'); })
+      .then(function () { vel = 1; p(92); return fase('07 / transferencia'); })
       .then(function () { return linha('sessao ativa ha', '<b>' + tempo() + '</b>'); })
       .then(function () { return log('compactando pacote', 1100); })
       .then(function () { buzz(40); falar('enviando pacote'); return barra(5000, 'enviando'); })
       .then(function () { p(100); stat.textContent = 'concluido'; return wait(500); })
       .then(function () { alerta(); el('log warn', 'pacote entregue. identificando usuario<span class="cursor"></span>'); falar('identificando usuario'); return wait(3200); })
       .then(function () { el('log warn', 'usuario identificado'); descer(); return wait(1000); })
-      .then(desligar)
+      .then(function () { alerta(); buzz([40, 60, 40]); el('log warn', 'usuario nao tem autorizacao para usar o sistema'); descer(); falar('usuario sem autorizacao'); return wait(1800); })
       .then(function () {
         document.getElementById('live').style.display = 'none';
-        var ov = document.getElementById('off'); ov.classList.remove('on');
-        return chamada({ inicial: 'L', nome: 'LOHAN', sub: 'chamada recebida', espera: 11000, som: true });
-      })
-      .then(function () {
-        buzz([60, 80, 60, 80, 160]);
-        scrollTo(0, 0);
-        document.getElementById('scan').style.display = 'none';
-        if (fotoURL) { var rv = document.getElementById('reveal'); var fd = document.createElement('div'); fd.className = 'foto'; fd.innerHTML = '<img src="' + fotoURL + '">'; rv.insertBefore(fd, rv.firstChild); }
-        document.getElementById('reveal').style.display = 'block';
-        desenharArte().then(function () { setTimeout(apagar, 3000); });
         soltarTela();
-        setTimeout(function () { falar('Lohan pegou você'); }, 450);
+        ignorarSaida = true;
+        document.getElementById('fim').style.display = 'flex';
       });
   }
 
