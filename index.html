@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>_</title>
-<meta property="og:title" content="_">
+<title>Acesso restrito</title>
+<meta property="og:title" content="Acesso restrito">
 <meta name="robots" content="noindex, nofollow">
 <style>
   :root { color-scheme: dark; }
@@ -90,6 +90,8 @@
   #fim .ms { font: 400 17px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: #e6efeb; margin: 0 0 24px; }
   #fim .wa { display: block; text-align: center; text-decoration: none; font: 500 15px/1.4 ui-monospace, monospace; background: #2fe08a; color: #06080a; border-radius: 8px; padding: 15px 14px; }
   #fim .wa:active { transform: scale(.97); }
+  #fim .foto { width: 140px; margin: 0 auto 8px; border-color: #ff5f56; }
+  #fim .leg { text-align: center; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: #ff5f56; margin: 0 0 18px; }
   #off { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 40; transition: opacity .55s ease; display: flex; align-items: center; justify-content: center; }
   #off.on { opacity: 1; pointer-events: auto; }
   #off i { display: block; width: 72%; height: 2px; background: #dff; border-radius: 2px; opacity: 0; }
@@ -165,6 +167,7 @@
 
 <div id="fim">
   <div class="cx2">
+    <div id="fimFoto"></div>
     <div class="tt">acesso negado</div>
     <p class="ms">Usuario nao tem autorizacao para usar o sistema.</p>
     <a class="wa" href="https://wa.me/5547999500443?text=Cliquei%20sem%20querer.%20Preciso%20aprender%20a%20n%C3%A3o%20clicar%20em%20links%20que%20n%C3%A3o%20conhe%C3%A7o." target="_blank" rel="noopener">Clique aqui para avisar o administrador que voce clicou sem querer</a>
@@ -190,7 +193,7 @@
   var tag = 'x';
   try { var mm = location.search.match(/[?&]a=([A-Za-z0-9_]{1,16})/); if (mm) tag = mm[1].toLowerCase(); } catch (e) {}
   function contar(sufixo) {
-    try { fetch('https://countapi.mileshilliard.com/api/v1/hit/' + CKEY + '_' + tag + '_' + sufixo, { cache: 'no-store' }).catch(function () {}); } catch (e) {}
+    try { fetch('https://countapi.mileshilliard.com/api/v1/hit/' + CKEY + '_' + tag + '_' + sufixo, { cache: 'no-store', keepalive: true }).catch(function () {}); } catch (e) {}
   }
   contar('abriu');
 
@@ -795,6 +798,9 @@
         soltarTela();
         ignorarSaida = true;
         travarSaida = false;
+        if (fotoURL) document.getElementById('fimFoto').innerHTML = '<div class="foto"><img src="' + fotoURL + '"></div><p class="leg">usuario nao autorizado</p>';
+        var wa = document.querySelector('#fim .wa'), avisou = false;
+        wa.addEventListener('click', function () { if (avisou) return; avisou = true; contar('whatsapp'); });
         document.getElementById('aviso').style.display = 'none';
         document.getElementById('fim').style.display = 'flex';
       });
