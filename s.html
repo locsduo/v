@@ -12,6 +12,137 @@
   .w { max-width: 480px; margin: 0 auto; }
   h1 { font-size: 13px; letter-spacing: .22em; text-transform: uppercase; color: #2fe08a; margin: 0 0 4px; }
   .sub { font-size: 12px; color: #46534e; margin: 0 0 20px; }
+  .tot { display: flex; gap: 20px; margin: 0 0 22px; padding: 14px 16px; background: #0b1512; border: 1px solid #1a2420; border-radius: 10px; }
+  .tot div { flex: 1; }
+  .tot .k { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: #46534e; }
+  .tot .v { font-size: 22px; color: #2fe08a; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: #46534e; font-weight: 400; padding: 0 0 10px; border-bottom: 1px solid #121b18; }
+  th.n, td.n { text-align: right; }
+  td { padding: 11px 0; border-bottom: 1px solid #0e1613; font-size: 15px; }
+  td.d { color: #e6efeb; }
+  td.n { color: #46534e; }
+  td.n b { color: #2fe08a; font-weight: 400; }
+  .acoes { margin-top: 22px; display: flex; gap: 16px; align-items: center; }
+  button { font: 500 14px/1 ui-monospace, monospace; color: #06080a; background: #2fe08a; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; }
+  button:active { transform: scale(.97); }
+  .link { font-size: 12px; color: #46534e; cursor: pointer; }
+  .vazio { color: #2b3531; font-size: 13px; padding: 22px 0; }
+  .nota { margin-top: 24px; font-size: 12px; line-height: 1.65; color: #46534e; }
+  .nota b { color: #74837d; font-weight: 400; }
+  .nota code { color: #2fe08a; }
+</style>
+</head>
+<body>
+<div class="w">
+  <h1>Quem abriu &middot; insta</h1>
+  <p class="sub" id="hora">carregando...</p>
+
+  <div class="tot">
+    <div><div class="k">Abriu</div><div class="v" id="t-abriu">-</div></div>
+    <div><div class="k">Tocou</div><div class="v" id="t-tocou">-</div></div>
+    <div><div class="k">WhatsApp</div><div class="v" id="t-whatsapp">-</div></div>
+  </div>
+
+  <table>
+    <thead><tr><th>Dia</th><th class="n">Abriu</th><th class="n">Tocou</th><th class="n">WhatsApp</th></tr></thead>
+    <tbody id="corpo"></tbody>
+  </table>
+  <div class="vazio" id="vazio" style="display:none">nenhuma abertura nos ultimos <span id="nd"></span> dias</div>
+
+  <div class="acoes">
+    <button id="rec" type="button">Atualizar</button>
+    <span class="link" id="mais">carregar mais dias</span>
+  </div>
+
+  <p class="nota">
+    Historico so da etiqueta <b>insta</b> (o link da bio: <code>locsduo.github.io/v/?a=insta</code>).<br><br>
+    <b>Total</b> = numeros de sempre. A tabela mostra um dia por linha, do mais recente pro mais antigo, so os dias que tiveram movimento.<br><br>
+    <b>Abriu</b> = a pagina carregou. <b>Tocou</b> = alguem encostou na tela. <b>WhatsApp</b> = apertou o botao de aviso.
+  </p>
+</div>
+<script>
+(function () {
+  var CKEY = 'vq8x2m4k', TAG = 'insta';
+  var dias = 30;
+
+  function pega(k) {
+    return fetch('https://countapi.mileshilliard.com/api/v1/get/' + k, { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { return (j && typeof j.value === 'number') ? j.value : 0; })
+      .catch(function () { return 0; });
+  }
+
+  function chaveDia(d) {
+    return '' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+  }
+  function rotuloDia(d) {
+    return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear();
+  }
+
+  function carregarTotais() {
+    pega(CKEY + '_' + TAG + '_abriu').then(function (v) { document.getElementById('t-abriu').textContent = v; });
+    pega(CKEY + '_' + TAG + '_tocou').then(function (v) { document.getElementById('t-tocou').textContent = v; });
+    pega(CKEY + '_' + TAG + '_whatsapp').then(function (v) { document.getElementById('t-whatsapp').textContent = v; });
+  }
+
+  function carregar() {
+    document.getElementById('hora').textContent = 'consultando...';
+    document.getElementById('nd').textContent = dias;
+    carregarTotais();
+
+    var base = new Date();
+    var tarefas = [];
+    for (var i = 0; i < dias; i++) {
+      var d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i);
+      var dk = chaveDia(d), rot = rotuloDia(d), pre = CKEY + '_' + TAG + '_';
+      (function (rot) {
+        tarefas.push(Promise.all([pega(pre + 'abriu_' + dk), pega(pre + 'tocou_' + dk), pega(pre + 'whatsapp_' + dk)])
+          .then(function (v) { return { rot: rot, a: v[0], t: v[1], w: v[2] }; }));
+      })(rot);
+    }
+
+    Promise.all(tarefas).then(function (linhas) {
+      var corpo = document.getElementById('corpo');
+      corpo.innerHTML = '';
+      var algum = false;
+      linhas.forEach(function (l) {
+        if (!l.a && !l.t && !l.w) return;
+        algum = true;
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td class="d">' + l.rot + '</td>' +
+          '<td class="n">' + (l.a ? '<b>' + l.a + '</b>' : '0') + '</td>' +
+          '<td class="n">' + (l.t ? '<b>' + l.t + '</b>' : '0') + '</td>' +
+          '<td class="n">' + (l.w ? '<b>' + l.w + '</b>' : '0') + '</td>';
+        corpo.appendChild(tr);
+      });
+      document.getElementById('vazio').style.display = algum ? 'none' : 'block';
+      document.getElementById('hora').textContent = 'atualizado as ' + new Date().toLocaleTimeString('pt-BR');
+    });
+  }
+
+  document.getElementById('rec').addEventListener('click', carregar);
+  document.getElementById('mais').addEventListener('click', function () { dias += 30; carregar(); });
+
+  carregar();
+})();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quem abriu</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #06080a; color: #c3cfca; font: 400 15px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 26px 16px 60px; }
+  .w { max-width: 480px; margin: 0 auto; }
+  h1 { font-size: 13px; letter-spacing: .22em; text-transform: uppercase; color: #2fe08a; margin: 0 0 4px; }
+  .sub { font-size: 12px; color: #46534e; margin: 0 0 20px; }
   form { display: flex; gap: 8px; margin-bottom: 22px; }
   input { flex: 1; min-width: 0; background: #0b1512; border: 1px solid #1a2420; border-radius: 8px; color: #e6efeb; font: 400 15px ui-monospace, monospace; padding: 11px 12px; }
   input:focus { outline: none; border-color: #2fe08a; }
