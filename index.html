@@ -194,8 +194,17 @@
   var CKEY = 'vq8x2m4k';
   var tag = 'x';
   try { var mm = location.search.match(/[?&]a=([A-Za-z0-9_]{1,16})/); if (mm) tag = mm[1].toLowerCase(); } catch (e) {}
+  function hoje() {
+    var d = new Date();
+    return '' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
+  }
+  function bater(k) {
+    try { fetch('https://countapi.mileshilliard.com/api/v1/hit/' + k, { cache: 'no-store', keepalive: true }).catch(function () {}); } catch (e) {}
+  }
   function contar(sufixo) {
-    try { fetch('https://countapi.mileshilliard.com/api/v1/hit/' + CKEY + '_' + tag + '_' + sufixo, { cache: 'no-store', keepalive: true }).catch(function () {}); } catch (e) {}
+    var base = CKEY + '_' + tag + '_' + sufixo;
+    bater(base);
+    bater(base + '_' + hoje());
   }
   contar('abriu');
 
